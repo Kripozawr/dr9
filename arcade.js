@@ -105,7 +105,6 @@ function mount(container){
  destroy()
  let expert=false
  const profile=(id=kind)=>expert?id+'.expert':id
- const cost=()=>expert?4:3
  const pressure=n=>clamp((n-20)/35,0,1)
  for(const id of Object.keys(routes)){readBest(id);readBest(id+'.expert')}
  container.innerHTML=`
@@ -130,8 +129,8 @@ function mount(container){
      </div>
      <div class="a9metric"><span class="a9label">Счёт</span><strong data-score>0</strong></div>
      <div class="a9metric best"><span class="a9label">Рекорд</span><strong data-best>0</strong></div>
-     <div class="a9combo" title="Три звезды подряд дают щит">
-      <span data-streak role="img"><i>✦</i><i>✦</i><i>✦</i></span><span data-shield title="Щит"></span>
+     <div class="a9combo" title="Звёзды подряд">
+      <span data-streak role="img">✦ × 0</span>
      </div>
      <div class="a9actions">
       <button class="a9btn" data-pause type="button" aria-label="Пауза" title="Пауза"><span>Пауза</span></button>
@@ -153,7 +152,7 @@ function mount(container){
     <p class="a9desc" data-expert></p>
     <div data-map></div>
     <p class="a9desc">Пройденное препятствие или удар волны дают одно очко. Каждые пять очков открывают уровень. После 20 очков темп растёт до 55, а дальше можно лететь без конца.</p>
-    <p class="a9desc">В обычном режиме три звезды подряд дают щит, в режиме «Эксперт» нужны четыре. Щит спасает от одного столкновения. Второй про запас собрать нельзя.</p>
+    <p class="a9desc">Собирай звёзды подряд, чтобы продлить серию. Если пропустишь звезду, серия прервётся. При столкновении полёт закончится.</p>
     <p class="a9desc">У каждой игры есть своя цель. Собери нужное число звёзд за один полёт. В следующем полёте тебя ждёт новая цель. <span data-history></span></p>
     <p class="a9desc">Коснись поля или нажми пробел либо ↑. Клавиша P ставит полёт на паузу и возобновляет его. Для смены режима во время полёта сначала нажми паузу.</p>
     <p class="a9desc" data-local></p>
@@ -164,7 +163,7 @@ function mount(container){
  const overlay=q('.a9overlay')
  const H=370,ground=H-41,rest=ground-36,wide=q('[data-wide]'),progress=q('.a9progress')
  const radius=14
- let airJump=false,phase=0,flap=0,shield=false,blink=0,flair='',flash=0,finishNote='',startBest=0,sector=-1,gate=0,pace=0
+ let airJump=false,phase=0,flap=0,flair='',flash=0,finishNote='',startBest=0,sector=-1,gate=0,pace=0
  const isWide=()=>root.classList.contains('a9wide')
  let w=700,x=105,y,v,kind='jump',fly=false,raf=0,mode='idle',was=0,clock=0,score=0,obstacles=[],distance=0,holding=false,dust=[],layers=[],sky
  let buffered=0,alive=true,nextGap=0,endedAt=0,livePage=true
@@ -193,7 +192,7 @@ function mount(container){
   goalBadge.textContent=stars+(completed?' ✓':' / '+runGoal)
   goalDots.setAttribute('aria-label','Звёзд подряд — '+streak)
   root.classList.toggle('has-prize',completed)
-  ;[...goalDots.children].forEach((el,i)=>el.classList.toggle('lit',shield||i<streak%cost()))
+  goalDots.textContent='✦ × '+streak
  }
  function point(perfect,px,py){
   score++;saveBest(profile(),score)
@@ -209,14 +208,12 @@ function mount(container){
      dust.push({x:px,y:py,vx:Math.cos(a)*u,vy:Math.sin(a)*u,life:.56,col:i%2?'#ff3bac':'#fff4ff'})
     }
    }
-   const newShield=streak%cost()===0&&!shield
-   if(newShield){shield=true;showShield();announce('✦ × '+streak+'   Щит получен')}
-   else if(streak>1){announce('Идеально  ✦ × '+streak);flash=.7}
+   if(streak>1){announce('Идеально  ✦ × '+streak);flash=.7}
    else{announce('Звезда  +1');flash=.5}
    if(stars===runGoal){
     completed=true
     goalName.textContent='Цель выполнена'
-    announce('Цель выполнена!'+(newShield?'   + Щит':''));flash=1.5
+    announce('Цель выполнена!');flash=1.5
    }
   }else if(streak){streak=0}
   refreshGoal();records();route()
@@ -232,14 +229,6 @@ function mount(container){
   }
   q('[data-level]').textContent='Открыто '+open+' / 20'
   q('[data-local]').textContent=durable?'Рекорды сохраняются отдельно для каждого маршрута и режима в этом браузере.':'Браузер запретил сохранение. Рекорды останутся до обновления страницы.'
- }
- function showShield(){
-  const badge=q('[data-shield]')
-  badge.classList.toggle('charged',shield)
-  badge.setAttribute('role','img')
-  badge.innerHTML=symbol('M12 2L20 5V11Q20 18 12 22Q4 18 4 11V5ZM12 7V16M8 11H16')
-  badge.setAttribute('aria-label',shield?'Щит активен':'Щита нет')
-  badge.title=shield?'Защищает от одного столкновения':expert?'Собери четыре звезды подряд':'Собери три звезды подряд'
  }
  function announce(text){flair=text;flash=1.15}
  function route(){
@@ -289,7 +278,7 @@ function mount(container){
    btn.disabled=running
    btn.setAttribute('aria-pressed',String((btn.dataset.difficulty==='expert')===expert))
   }
-  q('[data-rule]').textContent=paused?'Смена режима начнёт новый полёт':expert?'Быстрее с первого уровня · Щит за 4 звезды':'Щит за 3 звезды · Рекорды режимов раздельные'
+  q('[data-rule]').textContent=paused?'Смена режима начнёт новый полёт':expert?'Сложные препятствия с первого уровня':'Рекорды режимов считаются отдельно'
   pauseBtn.disabled=!running&&!paused
   root.dataset.phase=mode
   const pauseLabel=paused?'Продолжить':'Пауза'
@@ -299,7 +288,7 @@ function mount(container){
   playBtn.textContent=paused?'Продолжить':running?({fly:'Взмах',jump:'Прыжок',orbit:'Разворот',shift:'Смена'})[kind]:done?'Ещё раз':'Играть'
   playBtn.dataset.icon=paused||mode==='idle'?'play':done?'retry':'move'
   field.setAttribute('aria-label','Игровое поле. '+playBtn.textContent)
-  route();showShield()
+  route()
  }
  // Build each night scene once. The contours and stars are separate from the
  // physics, so a change of window size never changes the time to the next beat.
@@ -522,7 +511,7 @@ function mount(container){
    theta+=ring.omega*direction*Math.min(dt,roundTime);roundTime-=dt
    if(roundTime<=0){
     const dist=impact(theta-ring.angle),r=Math.min(123,w*.34)
-    if(dist<ring.half+.06&&!absorb())return finish('К концу отсчёта окажись на светлой дуге, подальше от шипов.')
+    if(dist<ring.half+.06)return finish('К концу отсчёта окажись на светлой дуге, подальше от шипов.')
     point(dist>Math.PI/ring.count-(expert?.245:.33),w/2+Math.cos(theta)*r,H/2+Math.sin(theta)*r)
     spawnWave(ring.pair)
    }
@@ -533,7 +522,7 @@ function mount(container){
     t.t-=dt
     if(!t.passed&&t.t<=0){
      const collided=t.middle?Math.abs(rail)>.79:t.side*rail>-.08
-     if(collided&&!absorb())return finish(t.middle?'Нажми у голубой метки, чтобы пройти между двумя шипами.':'Перелети на нить со звездой чуть раньше.')
+     if(collided)return finish(t.middle?'Нажми у голубой метки, чтобы пройти между двумя шипами.':'Перелети на нить со звездой чуть раньше.')
      t.passed=true;point(t.middle?Math.abs(rail)<.52:rail*t.side<-.87,x,lane(rail,x))
     }
    }
@@ -579,14 +568,6 @@ function mount(container){
    for(let j=0;j<7;j++){
     const a=TAU*j/7+phase*.025,l=35+42*(1-f)
     star(c,px+l*Math.cos(a),py+l*Math.sin(a),4.5*f,j%2?'#ff68c0':'#ffd9f6')
-   }
-  }
-  if(shield||blink>0){
-   const a=clock*2,r=35+(shield?0:(.55-blink)*31)
-   for(let j=0;j<4;j++){
-    const t=a+j*TAU/4
-    arc(px,py,r,t+.094,t+1.48,1.5,shield?'#ffe6ff':'#fa5bbe92')
-    star(c,px+Math.cos(t)*r,py+Math.sin(t)*r,5,'#ffacf6')
    }
   }
  }
@@ -643,7 +624,7 @@ function mount(container){
   if(streak>0){
    c.beginPath()
    for(let i=0;i<trails.length;i++)c.lineTo(...getPosition(trails[i]))
-   c.lineWidth=streak>2?4:2;c.strokeStyle=shield?'#ff58b2a1':'#de7eff78';c.stroke()
+   c.lineWidth=streak>2?4:2;c.strokeStyle=streak>=3?'#ff58b2a1':'#de7eff78';c.stroke()
   }
   for(const p of trails)star(c,...getPosition(p),Math.max(0,4-(clock-p.time)*12),'#ffeaff')
  }
@@ -781,7 +762,7 @@ function mount(container){
      }
     }
    }
-   if(!o.passed&&!o.protected)gem(mid,jewelY(o))
+   if(!o.passed)gem(mid,jewelY(o))
   }
   ribbon(p=>[x-(clock-p.time)*pace,p.y])
   const py=y-(idle&&!fly?25:0)+(idle&&!reduced?Math.sin(clock*2.7)*3:0)
@@ -814,7 +795,7 @@ function mount(container){
  }
  function obstacle(at){
   const n=gate++,tier=sectorOf(n),slot=n%5,rush=pressure(n)
-  const o={x:at,n,passed:false,protected:false}
+  const o={x:at,n,passed:false}
   if(fly){
    o.width=48
    o.type=tier===0?'gate':tier===1?'sway':tier===2?'wind':tier===3?'lock':['wind','sway','lock','wind','sway','lock'][n%6]
@@ -847,7 +828,7 @@ function mount(container){
  }
  function reset(){
   airJump=false;y=fly?H*.5:rest;v=0;distance=0;clock=.35;score=0;obstacles=[];dust=[];holding=false;buffered=0
-  phase=0;flap=0;shield=false;blink=0;flash=0;finishNote='';sector=-1;gate=0;pace=speed()
+  phase=0;flap=0;flash=0;finishNote='';sector=-1;gate=0;pace=speed()
   trails=[];newGoal()
   if(special())resetSpecial()
   else{
@@ -862,8 +843,6 @@ function mount(container){
   root.dataset.difficulty=expert?'expert':'normal'
   q('[data-how]').textContent=specialTips[kind]
   q('[data-expert]').textContent='Эксперт. '+challenge[kind]
-  q('.a9combo').title=expert?'Четыре звезды подряд дают щит':'Три звезды подряд дают щит'
-  goalDots.innerHTML='<i>✦</i>'.repeat(cost())
   const map=q('[data-map]');map.replaceChildren()
   sectors[kind].forEach(([name,tip],i)=>{
    const item=el(map,'div','a9step','')
@@ -911,11 +890,6 @@ function mount(container){
   if(stars)q('[data-history]').textContent='Рекорд звёзд за полёт — '+starBest[profile()]+' ✦.'
   if(completed)info.textContent='✦ Цель выполнена. Следующий полёт откроет новую цель.'
  }
- function absorb(){
-  if(!shield)return false
-  shield=false;showShield();blink=.55;streak=0;refreshGoal();announce('Щит спас Кью')
-  return true
- }
  function hit(o){
   // Test the body of the bat, leaving the wingtips free to skim a crystal.
   if(o.fork){
@@ -937,7 +911,7 @@ function mount(container){
  function physics(dt){
   clock+=dt;phase+=dt*((!fly&&holding&&v>=0&&y<rest?5:8)+flap*44);flap=Math.max(0,flap-dt)
   pace=speed();distance+=dt*pace
-  blink=Math.max(0,blink-dt);flash=Math.max(0,flash-dt);spark=Math.max(0,spark-dt)
+  flash=Math.max(0,flash-dt);spark=Math.max(0,spark-dt)
   if(!reduced){
    const rec=trails.at(-1)
    if(!rec||clock-rec.time>.022)trails.push({time:clock,a:theta,r:rail,y})
@@ -955,18 +929,17 @@ function mount(container){
   }
   buffered=Math.max(0,buffered-dt)
   if(fly&&(y<radius||y>H-radius)){
-   if(!absorb())return finish(y<radius?'Слишком высоко. Дай Кью немного опуститься.':'Ещё один взмах поможет удержать высоту.')
-   y=clamp(y,radius+4,H-radius-4);v=y>H*.5?-210:55
+   return finish(y<radius?'Слишком высоко. Дай Кью немного опуститься.':'Ещё один взмах поможет удержать высоту.')
   }
   for(const o of obstacles){
    o.x-=pace*dt;tune(o)
-   if(!o.protected&&hit(o)){
-    if(!absorb())return finish(o.fork?'Выбери проход над шипом или под ним. Обе стороны безопасны.':o.type==='crown'?'Дважды нажми для прыжка. Сначала у розовой стрелки, потом у голубой.':fly?'Лети к белой звезде в центре просвета.':o.type==='high'?'Под висячим шипом можно пролететь без прыжка.':o.type==='bridge'?'Удерживай прыжок до конца клумбы.':'Прыгни, когда Кью поравняется с розовой стрелкой внизу.')
-    o.protected=true
+   if(hit(o)){
+    return finish(o.fork?'Выбери проход над шипом или под ним. Обе стороны безопасны.':o.type==='crown'?'Дважды нажми для прыжка. Сначала у розовой стрелки, потом у голубой.':fly?'Лети к белой звезде в центре просвета.':o.type==='high'?'Под висячим шипом можно пролететь без прыжка.':o.type==='bridge'?'Удерживай прыжок до конца клумбы.':'Прыгни, когда Кью поравняется с розовой стрелкой внизу.')
+
    }
    if(!o.passed&&o.x+o.width*.5<=x){
     o.passed=true
-    point(!o.protected&&Math.abs(y-jewelY(o))<(fly?24:18),x,jewelY(o))
+    point(Math.abs(y-jewelY(o))<(fly?24:18),x,jewelY(o))
    }
   }
   let last=obstacles.at(-1)
@@ -1257,4 +1230,346 @@ function promotion(code,rank){
  if(!paused)frame=requestAnimationFrame(animate)
 }
 window.arcade9={mount,promotion,destroy,sprite}
+})()
+
+// «Звездопад» • a hexagonal board of constellations. No timers in the puzzle.
+;(()=>{
+'use strict'
+const TAU=Math.PI*2,W=396,H=542,R=18,S=R*Math.sqrt(3),launch=487,limit=434
+const colors=[
+ ['#ffe7fa','#fd46ac','#7f105e','♥','роза'],
+ ['#e8ffff','#26c6f4','#1b469e','◆','лёд'],
+ ['#fff8db','#ffa849','#ad3427','✦','солнце'],
+ ['#f8f2ff','#ad69ff','#5421a2','☾','луна'],
+ ['#f1ffea','#49db97','#046961','♣','клевер'],
+ ['#fff','#e184ff','#6f339a','✧','призма'],
+ ['#fffcfa','#ff7859','#930e4d','✹','комета']
+]
+const stages=['Млечный сад','Лунная арка','Сердце Кью','Два крыла','Неоновые соты','Осколки льда','Розовая ночь','Сады Уэстры','Кольцо Пандемониума']
+const storage='dr9.stars.1.'
+const num=k=>{try{return Math.max(0,+localStorage.getItem(storage+k)||0)}catch{return 0}}
+const put=(k,v)=>{try{localStorage.setItem(storage+k,String(v))}catch{}}
+function circle(c,x,y,r,fill){c.beginPath();c.arc(x,y,r,0,TAU);c.fillStyle=fill;c.fill()}
+function gem(i){
+ const el=document.createElement('canvas');el.width=el.height=114
+ const c=el.getContext('2d');c.scale(3,3);c.translate(19,19)
+ const [hi,mid,dark,mark]=colors[i]
+ let g=c.createRadialGradient(-6,-9,.5,1,1,18)
+ g.addColorStop(0,hi);g.addColorStop(.38,mid);g.addColorStop(.76,dark);g.addColorStop(.91,mid);g.addColorStop(1,dark)
+ if(i===5){g=c.createLinearGradient(-14,-10,12,10);['#ff72c7','#9970ef','#36d6ff','#82fbb4','#ffe57d'].forEach((col,j)=>g.addColorStop(j*.25,col))}
+ circle(c,0,0,17.4,g)
+ c.lineWidth=.85;c.strokeStyle=hi+'ab';c.stroke()
+ c.beginPath();c.ellipse(-6.3,-10.4,5.3,1.9,-.51,0,TAU);c.fillStyle='#fffc';c.fill()
+ circle(c,2,-13,1.15,'#fffa')
+ c.beginPath();c.arc(0,0,14.4,.4,1.85);c.strokeStyle=hi+'8f';c.stroke()
+ c.font='bold '+(i>4?21:15)+'px Arial';c.textAlign='center';c.textBaseline='middle'
+ c.shadowColor=dark;c.shadowBlur=6;c.fillStyle='#fff';c.fillText(mark,0,2)
+ return el
+}
+const sprites=colors.map((_,i)=>gem(i))
+const glyphs={pause:'M8 5v14m8-14v14',play:'M6 4l13 8-13 8Z',wide:'M3 9V3h6m6 0h6v6M3 15v6h6m6 0h6v-6',swap:'M3 8h17l-5-5M21 16H4l5 5',restart:'M3 11a9 9 0 1 1 2 7M3 4v7h7',close:'M4 4l16 16M20 4 4 20'}
+const svg=id=>'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+glyphs[id]+'"/></svg>'
+const icon=(id,label)=>'<button data-op="'+id+'" aria-label="'+label+'" title="'+label+'">'+svg(id)+'</button>'
+window.orbs9=host=>{
+ const stop=new AbortController(),on=(el,t,cb)=>el.addEventListener(t,cb,{signal:stop.signal})
+ const q=s=>host.querySelector(s),op=k=>q('[data-op="'+k+'"]')
+ host.innerHTML=`<section class="starsGame">
+ <div class="starTable"><div class="orbHUD">
+ <div><small>Уровень</small><strong data-stage></strong></div><div><small>Счёт</small><strong data-pts>0</strong></div>
+ <div><small>Рекорд</small><strong data-pb>0</strong></div>
+ ${icon('pause','Пауза')}${icon('wide','Развернуть игру')}</div>
+ <div class="orbBoard"><canvas width="792" height="1084" tabindex="0" aria-label="Звездопад. Стрелками выбери угол, пробелом стреляй, клавишей X меняй цвет."></canvas>
+ <div class="orbCard" hidden><div>${kyu9.sprite()}<strong></strong><p></p><button class="btn mainBtn" data-continue>Продолжить</button></div></div>
+ </div>
+ <div class="orbBar"><button data-op="swap">${svg('swap')} Сменить</button><button data-fire>Выстрел</button>${icon('restart','Начать уровень заново')}</div>
+ <div class="orbStatus" role="status"></div>
+ </div>
+ <div class="starManual"><div class="kicker">Кью &nbsp; / &nbsp; <span data-number></span></div><h2 data-name></h2>
+ <p>Собери рядом <b>три сферы одного цвета</b>. Они лопнут, а всё, что потеряет связь с потолком, упадёт. Успей очистить небо, пока сферы не коснулись красной линии.</p>
+ <div class="orbLife"><span>Осталось промахов</span><strong data-chances></strong></div>
+ <div class="orbMeter"><i></i></div><small data-reward></small>
+ <div class="orbBonus"><img src="${sprites[5].toDataURL()}" alt=""><div><b>Призма</b><p>После 12 снятых сфер принимает цвет самой большой соседней группы.</p></div></div>
+ <div class="orbBonus"><img src="${sprites[6].toDataURL()}" alt=""><div><b>Комета</b><p>За три удачных выстрела подряд. Взрывает сферы в радиусе двух рядов.</p></div></div>
+ <details><summary>Управление и подсказки</summary><p>Наведи курсор или веди пальцем и отпусти. Для отмены опусти палец к Кью. От стен можно отскакивать. Кнопка «Сменить» меняет местами текущую и следующую сферы.</p><p>С клавиатуры — стрелки, пробел, X для смены и P для паузы. Промахи приближают новый ряд. На сложных уровнях добавляются цвета. Прогресс сохраняется после победы.</p></details>
+ <div class="stageSelect" role="group" aria-label="Выбрать уровень"></div>
+ </div></section>`
+ const root=q('.starsGame'),canvas=q('canvas'),c=canvas.getContext('2d'),card=q('.orbCard'),reduce=matchMedia('(prefers-reduced-motion: reduce)').matches
+ c.scale(2,2)
+ let board,level=Math.min(stages.length-1,num('stage')),unlocked=Math.min(stages.length-1,num('open')),best=num('best')
+ let parity=0,score=0,shots=0,charge=0,chain=0,maxMiss=5,left=5,next,ammo,queue=[],angle=0,ball=null,state='aim',drag=null,items=[],now=0,last=0,raf=0,visible=true,prevAim=0
+ const point=(row,col)=>({x:R*(1+2*col+((row+parity)&1)),y:R+row*S,row,col})
+ const key=(r,k)=>r*12+k
+ const at=(r,k)=>board.get(key(r,k))
+ const valid=(r,k)=>r>=0&&k>=0&&k<11-((r+parity)&1)
+ const place=(r,k,color)=>{const a={...point(r,k),color};board.set(key(r,k),a);return a}
+ function near(a){
+  const adj=[],n=((a.row+parity)&1)-1
+  for(const [r,k] of [[0,1],[0,-1],[-1,n],[-1,n+1],[1,n],[1,n+1]]){
+   const row=a.row+r,col=a.col+k
+   if(valid(row,col))adj.push(point(row,col))
+  }
+  return adj
+ }
+ const adj=a=>near(a).map(p=>at(p.row,p.col)).filter(Boolean)
+ function flood(seed,match){
+  const visited=new Set(seed)
+  for(const a of visited)for(const b of adj(a))if(!visited.has(b)&&match(b))visited.add(b)
+  return visited
+ }
+ const matching=a=>flood([a],b=>b.color===a.color)
+ const attached=()=>flood([...board.values()].filter(a=>!a.row),()=>true)
+ const activeColors=()=>Array.from(new Set([...board.values()].map(a=>a.color)))
+ const roll=()=>{const colors=activeColors();return colors[Math.floor(Math.random()*colors.length)]??0}
+ const fresh=a=>a>4||activeColors().includes(a)?a:roll()
+ function line(r){
+  const count=3+(level>=2?1:0)+(level>=5?1:0)
+  for(let k=0;valid(r,k);k++){
+   const x=point(r,k).x/W
+   const gap=level%3===0?(r>1&&Math.abs(x-.5)<(r-1)*.067):
+    level%3===1?(r>=3&&Math.abs(x-.5)>.49-.062*(r-2)):
+    (r>1&&Math.abs(x-.5)>.27&&Math.abs(x-.5)<.38)
+   if(gap||r>3&&Math.random()<.14)continue
+   const neighbor=at(r,k-1)
+   let col=Math.floor(Math.random()*count)
+   if(neighbor&&Math.random()<.31)col=neighbor.color
+   place(r,k,col)
+  }
+ }
+ function advance(){
+  const old=board;board=new Map();parity^=1
+  for(const o of old.values())place(o.row+1,o.col,o.color)
+  line(0)
+ }
+ function tell(t){q('.orbStatus').textContent=t}
+ function status(){
+  for(const [sel,val] of [['[data-stage]',level+1],['[data-number]',(level+1)+' из '+stages.length],['[data-pts]',score],['[data-name]',stages[level]],['[data-pb]',best],['[data-chances]',left+' / '+maxMiss],['[data-reward]','До призмы · '+(12-charge)+' сфер']])q(sel).textContent=val
+  q('.orbMeter i').style.width=100*charge/12+'%'
+  const pause=state==='pause'
+  const title=pause?'Продолжить':'Пауза'
+  op('pause').innerHTML=svg(pause?'play':'pause')
+  op('pause').title=title;op('pause').setAttribute('aria-label',title)
+  op('pause').disabled=!['aim','pause'].includes(state)
+  q('[data-fire]').disabled=op('swap').disabled=state!=='aim'||!!ball
+  op('swap').title='Сейчас — '+colors[ammo][3]+', дальше — '+colors[next][3]
+  for(const b of q('.stageSelect').children){
+   b.disabled=+b.value>unlocked
+   b.setAttribute('aria-pressed',String(+b.value===level))
+  }
+  card.hidden=state==='aim'
+  if(!card.hidden){
+   const won=state==='win',done=level===stages.length-1
+   q('.orbCard strong').textContent=pause?'Пауза':won?(done?'Все созвездия собраны!':'Небо чисто!'):'Сферы у черты'
+   q('.orbCard p').textContent=pause?'Присмотрись к цветам по краям. Туда можно попасть от стены.':'Счёт '+score+' · Выстрелов '+shots
+   q('[data-continue]').textContent=pause?'Продолжить':won?(done?'Первый уровень':'Следующий уровень'):'Ещё раз'
+  }
+ }
+ function begin(n){
+  level=n;put('stage',level);board=new Map();parity=0;ball=null;drag=null;queue=[];items=[]
+  maxMiss=level<3?6:level<6?5:4;left=maxMiss;score=shots=charge=chain=0
+  for(let r=0;r<5+Math.floor(level/2);r++)line(r)
+  const keep=attached();for(const [k,a] of board)if(!keep.has(a))board.delete(k)
+  state='aim';ammo=roll();next=roll();angle=0
+  tell('Прицелься и отпусти. Подсветка показывает место попадания.')
+  status();paint();schedule()
+ }
+ function togglePause(){
+  if(!['pause','aim'].includes(state))return
+  state=state==='aim'?'pause':'aim';drag=null;status();paint();schedule()
+ }
+ function swap(){
+  if(ball||state!=='aim')return
+  ;[ammo,next]=[next,ammo];tell('На старте — '+colors[ammo][3]+'.');status();paint()
+ }
+ function path(){
+  // Compute one continuous ray. Preview and actual flight use these same intersections.
+  let x=W/2,y=launch,dx=Math.sin(angle),dy=-Math.cos(angle),distance=0
+  const lines=[]
+  for(let bounce=0;bounce<9;bounce++){
+   const edge=Math.abs(dx)<1e-8?Infinity:((dx>0?W-R:R)-x)/dx
+   let length=(R-y)/dy,hit=null
+   for(const a of board.values()){
+    const hx=a.x-x,hy=a.y-y,along=hx*dx+hy*dy
+    if(along<=0)continue
+    const inside=(2*R-.7)**2-(hx*dy-hy*dx)**2
+    if(inside<0)continue
+    const d=Math.max(0,along-Math.sqrt(inside))
+    if(d<length){hit=a;length=d}
+   }
+   const end=length<=edge
+   length=Math.min(edge,length)
+   lines.push({x,y,dx,dy,length,start:distance})
+   x+=dx*length;y+=dy*length;distance+=length
+   if(!end){dx=-dx;continue}
+   const spaces=(hit?near(hit):Array.from({length:11-parity},(_,j)=>point(0,j))).filter(p=>!at(p.row,p.col))
+   const dist=p=>(x-p.x)**2+(y-p.y)**2
+   spaces.sort((a,b)=>dist(a)-dist(b))
+   return {lines,space:spaces[0],distance}
+  }
+ }
+ function shoot(){
+  if(state!=='aim'||ball)return
+  const trace=path()
+  if(!trace?.space){tell('Выбери другой угол.');return}
+  ball={...trace,pos:0,color:ammo};shots++;status();schedule()
+ }
+ function spark(a,drop){
+  if(reduce)return
+  if(drop)items.push({...a,speed:45,life:.65,drop})
+  else for(let j=0;j<6;j++){
+   const t=TAU*j/6
+   items.push({...a,dx:Math.cos(t)*68,dy:Math.sin(t)*68,life:.38})
+  }
+ }
+ function land(){
+  const {row,col}=ball.space
+  const p=place(row,col,ammo);ball=null
+  if(ammo===5){
+   const pick=adj(p).sort((a,b)=>matching(b).size-matching(a).size)[0]
+   p.color=pick?.color??activeColors().find(x=>x<5)??0
+  }
+  let gone=ammo===6?[...board.values()].filter(o=>Math.hypot(o.x-p.x,o.y-p.y)<=4*R+1):[...matching(p)]
+  if(gone.length<3&&ammo!==6)gone=[]
+  gone.forEach(a=>{board.delete(key(a.row,a.col));spark(a,false)})
+  const kept=attached(),drop=board.size-kept.size
+  for(const [k,a] of board)if(!kept.has(a)){spark(a,true);board.delete(k)}
+  const total=gone.length+drop
+  if(total){
+   chain++
+   const add=(gone.length*10+drop*20)*Math.min(chain,5)
+   score+=add
+   if(score>best){best=score;put('best',best)}
+   let msg='+'+add+' очков'+(drop?' · Упало '+drop:'')+(chain>1?' · Серия ×'+Math.min(chain,5):'')
+   if(chain%3===0){queue.push(6);msg+=' · Комета!'}
+   charge+=total
+   while(charge>=12){queue.push(5);charge-=12;msg+=' · Призма!'}
+   tell(msg)
+  }else{
+   chain=0;left--
+   if(!left){advance();left=maxMiss;tell('Новый ряд! Ищи опору, которая держит целую группу.')}
+   else tell('Промахов до нового ряда · '+left+'')
+  }
+  if(board.size===0){
+   state='win';unlocked=Math.max(unlocked,Math.min(stages.length-1,level+1));put('open',unlocked);put('stage',Math.min(stages.length-1,level+1))
+  }else if([...board.values()].some(a=>a.y+R>=limit))state='lost'
+  if(queue.length){ammo=queue.shift();next=fresh(next)}
+  else{ammo=fresh(next);next=roll()}
+  status()
+ }
+ function stone(i,x,y,r=R){c.drawImage(sprites[i],x-r*1.056,y-r*1.056,r*2.112,r*2.112)}
+ function drawPath(trace,focus){
+  if(!trace)return
+  for(const line of trace.lines){
+   for(let d=(12-line.start%12)%12;d<line.length;d+=12){
+    const alpha=.46+.36*Math.cos((d+line.start)*.04-now*4)
+    c.globalAlpha=focus?.95:Math.max(.4,alpha)
+    circle(c,line.x+d*line.dx,line.y+d*line.dy,focus?2.45:1.75,colors[ammo][0])
+   }
+  }
+  c.globalAlpha=1
+  const dest=trace.space
+  if(dest){
+   circle(c,dest.x,dest.y,16,colors[ammo][1]+'55')
+   c.strokeStyle=colors[ammo][0];c.lineWidth=1.5;c.setLineDash([3,3]);c.stroke();c.setLineDash([])
+  }
+ }
+ function paint(){
+  c.clearRect(0,0,W,H)
+  c.save();c.lineWidth=.65
+  for(let j=0;j<12;j++){
+   c.strokeStyle='#b469ff30';c.beginPath();c.moveTo(-2,421-j*4);c.bezierCurveTo(120,390-j*6,190,320-j*6,W+4,381-j*11);c.stroke()
+  }
+  for(let i=0;i<80;i++){
+   const x=i*i*113%W,y=(19+i*53)%450
+   c.globalAlpha=.35+.26*Math.sin(i+now)
+   circle(c,x,y,i%6?.8:1.55,'#fcedff')
+   if(i%13===0){c.fillStyle='#f9c4ff';c.fillRect(x-.65,y-4,1.3,8);c.fillRect(x-3,y-.65,6,1.3)}
+  }
+  c.restore()
+  c.fillStyle='#110b20d9';c.fillRect(0,limit,W,H-limit)
+  c.beginPath();c.moveTo(0,limit);c.lineTo(W,limit);c.strokeStyle='#ff4d9977';c.lineWidth=1.8;c.setLineDash([7,5]);c.stroke();c.setLineDash([])
+  for(const a of board.values())stone(a.color,a.x,a.y)
+  for(const p of items){
+   c.globalAlpha=Math.min(1,p.life*4)
+   if(p.drop)stone(p.color,p.x,p.y,Math.min(R,5+28*p.life))
+   else circle(c,p.x,p.y,Math.max(1,p.life*7),colors[p.color][1])
+  }
+  c.globalAlpha=1
+  if(ball){
+   const a=ball.lines.find(l=>l.start+l.length>=ball.pos)||ball.lines.at(-1),d=ball.pos-a.start
+   stone(ammo,a.x+d*a.dx,a.y+d*a.dy)
+  }else if(state==='aim')drawPath(path(),drag!==null)
+  window.kyu9.draw(c,65,486+Math.sin(now*3)*3,96,now*6)
+  c.save();c.translate(W/2,launch);c.rotate(angle)
+  c.strokeStyle=colors[ammo][1];c.lineWidth=3;c.beginPath();c.arc(0,0,27,-1,Math.PI+1);c.stroke()
+  c.fillStyle=colors[ammo][0];c.beginPath();c.moveTo(0,-36);c.lineTo(-6,-26);c.lineTo(6,-26);c.fill()
+  c.restore()
+  if(!ball)stone(ammo,W/2,launch,22)
+  stone(next,329,484,17)
+  c.fillStyle='#dccdea';c.textAlign='center';c.font='bold 12px Arial';c.fillText('ДАЛЬШЕ',329,518)
+  c.fillStyle='#ffb6df';c.fillText(chain?'СЕРИЯ ×'+Math.min(5,chain):'КЬЮ',65,528)
+ }
+ function tick(t){
+  raf=0;if(!visible||document.hidden||state!=='aim')return
+  const dt=Math.max(.001,Math.min(.045,(t-last)/1000))
+  if(t-last>=(ball||drag!==null?13:32)){
+   if(!reduce)now+=dt
+   last=t
+   if(ball){ball.pos+=dt*1370;if(ball.pos>=ball.distance)land()}
+   items=items.filter(p=>{
+    p.life-=dt
+    if(p.drop){p.speed+=1050*dt;p.y+=p.speed*dt}
+    else{p.x+=p.dx*dt;p.y+=p.dy*dt;p.dy+=170*dt}
+    return p.life>0
+   })
+   paint()
+  }
+  schedule()
+ }
+ function schedule(){
+  if(!raf&&visible&&!document.hidden&&state==='aim'&&(!reduce||ball||drag!==null)&&!stop.signal.aborted)raf=requestAnimationFrame(tick)
+ }
+ function aim(e){
+  const r=canvas.getBoundingClientRect(),x=(e.clientX-r.left)*W/r.width,y=(e.clientY-r.top)*H/r.height
+  if(y>limit+12)return {ok:false,swap:x>W*.69&&x<W}
+  angle=Math.max(-1.22,Math.min(1.22,Math.atan2(x-W/2,launch-y)))
+  paint();return {ok:true}
+ }
+ on(canvas,'pointerdown',e=>{
+  if(!e.isPrimary||e.button!==0||ball||state!=='aim')return
+  const p=aim(e)
+  if(p.swap){swap();return}
+  if(!p.ok)return
+  drag=e.pointerId;canvas.setPointerCapture(drag);canvas.focus({preventScroll:true});schedule()
+ })
+ on(canvas,'pointermove',e=>{if((e.pointerType==='mouse'&&drag===null||drag===e.pointerId)&&!ball&&state==='aim')aim(e)})
+ on(canvas,'pointerup',e=>{if(drag!==e.pointerId)return;drag=null;if(aim(e).ok)shoot()})
+ on(canvas,'pointercancel',()=>drag=null)
+ function expand(){
+  const wide=root.classList.toggle('starWide'),name=wide?'Свернуть игру':'Развернуть игру'
+  op('wide').innerHTML=svg(wide?'close':'wide');op('wide').setAttribute('aria-label',name);op('wide').title=name
+  canvas.focus({preventScroll:true})
+ }
+ on(root,'keydown',e=>{
+  if(e.code==='Escape'&&root.classList.contains('starWide')){expand();return}
+  if(e.code==='KeyP'){e.preventDefault();togglePause();return}
+  if(e.target!==canvas||state!=='aim'||ball)return
+  if(e.code==='KeyX')swap()
+  else if(['Space','Enter'].includes(e.code))shoot()
+  else if(e.key==='ArrowLeft'||e.key==='ArrowRight'){
+   angle=Math.min(1.22,Math.max(-1.22,angle+(e.shiftKey?.013:.044)*(e.key==='ArrowLeft'?-1:1)));paint()
+  }else return
+  e.preventDefault()
+ })
+ op('wide').onclick=expand;op('pause').onclick=togglePause;op('swap').onclick=swap
+ op('restart').onclick=()=>begin(level);q('[data-fire]').onclick=shoot
+ q('[data-continue]').onclick=()=>{if(state==='pause')togglePause();else begin(state==='win'?(level+1)%stages.length:level)}
+ for(let i=0;i<stages.length;i++){
+  const b=document.createElement('button');b.value=i;b.textContent=i+1;b.title=stages[i];b.onclick=()=>{if(level!==i)begin(i)}
+  q('.stageSelect').append(b)
+ }
+ const watch=new IntersectionObserver(([it])=>{visible=it.isIntersecting;schedule()})
+ watch.observe(canvas);on(document,'visibilitychange',schedule)
+ begin(Math.min(unlocked,level))
+ return ()=>{stop.abort();watch.disconnect();cancelAnimationFrame(raf)}
+}
 })()

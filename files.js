@@ -1,4 +1,4 @@
-self.edition="f6418a79813f";
+self.edition="96e25fa250cf";
 self.paths=[
   "index.html",
   "style.css",
@@ -214,6 +214,7 @@ self.paths=[
   "assets/plate-6.webp",
   "assets/plate-7.webp",
   "assets/plate-8.webp",
+  "assets/rodelia-hd.png",
   "assets/rookie.jpg",
   "assets/septa.jpg",
   "assets/team-franciska.jpg",

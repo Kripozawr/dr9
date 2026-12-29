@@ -1099,3 +1099,44 @@ body:has(#voiceDock.compact){padding-bottom:calc(85px + env(safe-area-inset-bott
  #voiceDock .voiceLine{margin-inline:2px}
  #voiceDock .voiceLine div{font-size:11px}
 }
+/* Weather and reading */
+.weatherSky{position:absolute;inset:0;pointer-events:none;z-index:-1;width:100%;height:100%;mask-image:linear-gradient(90deg,#0002,#0004 33%,#000 60%)}
+.weatherMenu{position:absolute;right:max(calc((100vw - 1320px)/2),var(--gutter));top:20px;z-index:4}
+.weatherMenu button,.artSelect button{display:flex;align-items:center;gap:8px;min-height:40px;padding:7px 14px;border:1px solid #bd9fd56b;border-radius:22px;font:14px/1.3 Arial;color:#f6eeff;background:#0e081dc9;backdrop-filter:blur(16px)}
+.weatherMenu .weatherChoice svg:first-child{color:#ffdcf9}
+.weatherMenu button:hover,.weatherMenu button[aria-expanded=true]{border-color:var(--ac)}
+.weatherMenu #weatherOptions{display:grid;position:absolute;top:calc(100% + 6px);right:0;border:1px solid #be97df66;background:#100b1df5;backdrop-filter:blur(15px);border-radius:16px;box-shadow:0 12px 32px #0007;width:180px;padding:6px;gap:2px}
+#weatherOptions button{border:0;background:transparent;border-radius:10px;text-align:left;backdrop-filter:none}
+#weatherOptions button:hover{background:#ffffff14}
+#weatherOptions [aria-pressed=true]{color:white;background:#49203d}
+#weatherOptions [aria-pressed=true]::after{content:'✓';margin-left:auto;color:var(--ac)}
+#weatherOptions button svg{color:#e2c3ff}
+.weatherMenu .weatherChoice[aria-expanded=true] svg:last-child{transform:rotate(180deg)}
+.hero .s-home{top:26%;right:5.7%}
+@media(max-width:720px){
+ .weatherSky{height:306px;mask-image:linear-gradient(#000 43%,#0000)}
+ .weatherMenu{top:15px}.weatherMenu button{font-size:13px;min-height:38px}
+ .hero .s-home{top:17%;right:10%}
+}
+.readTap{margin:-12px 0 22px;font:14px/1.55 Arial;color:#dec8f1}
+[data-say]{cursor:pointer;touch-action:manipulation}
+[data-say]:focus-visible{outline:2px solid #f598db;outline-offset:4px}
+@media(hover:hover){.story [data-say]:hover:not(.voiced){background:#b960db15;box-shadow:-3px 0 #e680d8;border-radius:3px}}
+.profileIntro .profileShot{display:flex;flex-direction:column;justify-content:center;gap:0;background:linear-gradient(160deg,#28143c,#0d0915)}
+.profileIntro .profileShot :is(figure,button){height:auto}
+.profileIntro .profileShot figure img{max-height:none;aspect-ratio:16/9}
+.artSelect{display:flex;gap:5px;padding:12px;align-items:center;flex-wrap:wrap}
+.profileIntro .artSelect button{width:auto;border-radius:12px;background:#1a1027;padding:8px 13px;color:#c4aed9;min-height:38px}
+.profileIntro .artSelect button[aria-pressed=true]{color:#ffb6e0;box-shadow:inset 0 0 0 1px #974e88;background:#371935}
+.artSelect small{margin-left:auto;color:#b9acca;font-size:12px}
+@media(max-width:380px){.artSelect{padding:9px}.artSelect small{font-size:11px}.profileIntro .artSelect button{padding:7px 9px}}
+
+@media(max-width:720px){
+ .weatherMenu button{min-height:42px}
+ .weatherMenu .weatherChoice{min-height:38px}
+ .artSelect button{touch-action:manipulation}
+ .voicePanel select,.reading input[type="search"]{font-size:16px}
+}
+@media(max-height:500px) and (orientation:landscape){
+ .reading:has(#voiceDock:not([hidden])) :is(.readTools,.chapters){position:relative;top:auto}
+}

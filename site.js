@@ -246,6 +246,7 @@ function highlights(){
 function coverNews(items){
  return `<div class="dispatch">${items.map(n=>`<a href="#post/${n.id}">${n.images[0]?`<img loading="lazy" src="${asset(n.images[0])}" alt="">`:`<div class="noPhoto">${motif(n.id===75?'rules':'city')}</div>`}<div class="newsText"><span class="kicker">${shortDate(n.date)} ${n.id===103?' · Ивент':''}</span><h3>${esc(n.title)} &nbsp; →</h3></div></a>`).join('')}</div>`
 }
+let stopSky,stopOrbs
 function home(){
  main.innerHTML=`<section class="hero">
   <canvas id="city" aria-hidden="true"></canvas>
@@ -261,9 +262,10 @@ function home(){
    ${titlebar('С чего начать','books','Все статьи')}${highlights()}
    ${titlebar('Из «Инфо»','info','Вся хроника')}${coverNews([entry(100),entry(103),entry(85)])}
    ${titlebar('Жизнь клана','art','Всё творчество')}${studio()}
-   <div class="miniBanner"><div><div class="kicker">✦ &nbsp; Мини-игры</div><h2>Ночные полёты с Кью</h2><p>Лети за светом звёзд. У каждого из четырёх маршрутов свои правила.</p>${hot('games','Играть')} <button class="plain" data-hunt>Где спрятался Кью?</button></div>${greetKyu()}</div>
+   <div class="miniBanner"><div><div class="kicker">✦ &nbsp; Мини-игры</div><h2>Ночные полёты с Кью</h2><p>Выбери один из четырёх маршрутов или собери созвездия из цветных сфер.</p>${hot('games','Играть')} <button class="plain" data-hunt>Где спрятался Кью?</button></div>${greetKyu()}</div>
    <div class="row joinFoot"><h2>Хочешь в клан?</h2>${hot('join','Как вступить')}</div>
  </div>`
+ stopSky=weather9($('.hero'))
  switchScene(sector)
  $$('.sector button').forEach((b,i)=>b.onclick=()=>switchScene(i))
  document.fonts.ready.then(()=>{if($('#city'))city9($('#city'),sector)})
@@ -272,7 +274,7 @@ function info(focus){
  main.innerHTML=`<div class="wrap inside">
   ${page('Инфо','О клане','Destroyed Rodelia-9 — ролевой клан в Pony Town для игроков от 16 лет. Мы создаём персонажей, проходим квесты и вместе продолжаем историю Роделии.')}
   <div class="profileIntro">
-   <section class="album profileShot">${photo(clan,"DR9 · Иллюстрация к открытию Роделии, 14 июля 2026 года")}</section>
+   <section class="album profileShot">${photo('assets/rodelia-hd.png',"Открытие Роделии · 14 июля 2026 года · HD-версия")}<div class="artSelect"><button data-pic="hd" aria-pressed="true">HD</button><button data-pic="art" aria-pressed="false">Оригинал</button><small>HD · реставрация с ИИ</small></div></section>
    <div><div class="kicker">CoR &nbsp; → &nbsp; DR9</div><h2>Откуда мы</h2>
    <p>История клана началась 18 июня 2022 года под именем CoR. 14 июля 2026 года мы открыли новую главу под названием Destroyed Rodelia-9.</p>
    <p>В игре идёт 2806 год. За пределами стен города Мания меняет людей до неузнаваемости. Каждый из нас играет за Грешника, которому она даровала способности.</p>
@@ -292,6 +294,18 @@ function info(focus){
   ${studio()}
   ${flyer()}
  </div>`
+
+ const picture=$('.profileShot img'),shot=$('.profileShot [data-photo]')
+ for(const btn of $$('.artSelect button'))btn.onclick=()=>{
+  const hd=btn.dataset.pic==='hd'
+  const img=hd?'assets/rodelia-hd.png':clan
+  picture.src=asset(img)
+  const title='Открытие Роделии · 14 июля 2026 года · '+(hd?'HD-версия':'Оригинал из «Инфо»')
+  picture.alt=title;shot.setAttribute('aria-label','Увеличить · '+title)
+  slides[+shot.dataset.photo]={src:img,title,caption:''}
+  $('.artSelect small').textContent=hd?'HD · реставрация с ИИ':'Арт из «Инфо»'
+  $$('.artSelect button').forEach(x=>x.setAttribute('aria-pressed',String(x===btn)))
+ }
  if(focus==='week'){
   const week=$('#week')
   week.scrollIntoView()
@@ -313,10 +327,12 @@ function ranks(org,code){
  <div class="row ctas"><a class="btn" href="#read/12">Справочник W.O.R.M. →</a><a class="btn" href="#read/3">Как заработать ЭК →</a><a class="btn" href="#read/8">Правила РП-боя →</a></div>${callout()}</div>`
  guestRanks.mount($('#tree'),org,code)
 }
-function games(){
- main.innerHTML=`<div class="wrap inside">${page('Аркада','Игры с Кью','Выбери один из четырёх маршрутов. Освой двойной прыжок, пролетай между скалами и побей свой рекорд в режиме «Эксперт».')}<div id="game"></div>
+function games(mode){
+ main.innerHTML=`<div class="wrap inside">${page('Аркада','Игры с Кью','Лети над Роделией или лопай цветные сферы. Твои рекорды сохраняются в этом браузере.')}
+ <nav class="arcModes" aria-label="Выбрать игру"><a href="#games" ${mode!=='stars'?'aria-current="page"':''}>${kyu9.sprite()} Полёты Кью</a><a href="#games/stars" ${mode==='stars'?'aria-current="page"':''}><span class="starBadge" aria-hidden="true"><i></i><i></i><i></i></span> Звездопад</a></nav><div id="game"></div>
  <div class="row ctas"><button class="btn" data-hunt>Где прячется Кью?</button><a class="btn" href="#post/84">Знакомство с Кью →</a><a class="btn" href="#art/4">Кью глазами участников →</a></div>${callout()}</div>`
- arcade9.mount($('#game'))
+ if(mode==='stars')stopOrbs=orbs9($('#game'))
+ else arcade9.mount($('#game'))
 }
 
 
@@ -836,6 +852,7 @@ function voicePanel(b,steps){
   <span class="listenIcon">${glyph('phones')}</span><span class="listenWords"><b>Слушать статью</b><small></small></span>
   <span aria-hidden="true" class="listenWave">${[10,18,8,15,28,21,36,23,12,19,8,24,16,30,22,10,7,17,26,15,8,14,7].map((h,i)=>`<i style="height:${h}px;animation-delay:-${(i*.21)%1.3}s"></i>`).join('')}</span>
   <span class="listenToggle"></span></button>${voices}</div>
+  <p class="readTap">Нажми на фразу в статье, чтобы слушать с этого места.</p>
   <section id="voiceDock" aria-label="Озвучка статьи" hidden>
    <div class="voiceTop"><select id="voiceChapter" aria-label="Слушать с главы"><option value="-1">Начало статьи</option>${steps.map(x=>`<option value="${x.i}">${esc(x.label)}</option>`).join('')}</select>
     <button id="voiceHere" aria-pressed="true" aria-controls="paper"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14"/></svg><span>По тексту</span></button>
@@ -1042,7 +1059,7 @@ function setupReader(b,steps,at){
   const start=marks[idx][1],elapsed=time-start
   const cues=recording(narrator).fragments?.[part]
   let j=0
-  while(cues&&j+1<cues.length&&cues[j+1][1]<=elapsed)j++
+  while(cues&&j+1<cues.length&&cues[j+1][1]<=elapsed+.005)j++
   if(cues&&(phrase!==cues[j]||force)){
    phrase=cues[j]
    markPhrase(phrase[0],cues[j+1]?.[0]??glow.textContent.length)
@@ -1128,6 +1145,15 @@ function setupReader(b,steps,at){
  play.onclick=()=>toggle()
  $('#voiceNext').onclick=()=>move(+seek.value+10)
  $('#voiceBack').onclick=()=>move(+seek.value-10)
+ // Re-anchor the current sentence after rotation or a change in text size.
+ let pendingResize
+ function reposition(){
+  if(!following||dock.hidden)return
+  clearTimeout(pendingResize)
+  pendingResize=setTimeout(()=>{if(!signal.aborted&&following&&!dock.hidden)highlight(true)},155)
+ }
+ window.addEventListener('resize',reposition,{signal})
+ for(const sizeBtn of [$('#less'),$('#more')])sizeBtn.addEventListener('click',reposition,{signal})
  const fold=$('#voiceFold')
  fold.onclick=()=>{
   const mini=dock.classList.toggle('compact')
@@ -1155,10 +1181,72 @@ function setupReader(b,steps,at){
  media.onpause=()=>{remember();reflectVoice()}
  media.onended=()=>{finished=true;last=0;save();media.currentTime=0;reflectVoice();draw()}
  media.onerror=()=>{dock.hidden=true;reflectVoice();toast('Запись недоступна. Проверь, загрузилась ли офлайн-копия сайта.')}
+ // Keep text selectable and resolve taps inside search highlights.
+ const paper=$('#paper'),playable=[]
+ let down=null,tabStop=null
+ function clickIndex(el,e){
+  if(e.detail===0)return 0
+  let node,offset
+  if(document.caretPositionFromPoint){
+   const pos=document.caretPositionFromPoint(e.clientX,e.clientY)
+   if(pos){node=pos.offsetNode;offset=pos.offset}
+  }else if(document.caretRangeFromPoint){
+   const r=document.caretRangeFromPoint(e.clientX,e.clientY)
+   if(r){node=r.startContainer;offset=r.startOffset}
+  }
+  if(!node||!el.contains(node))return 0
+  const prefix=document.createRange()
+  prefix.selectNodeContents(el);prefix.setEnd(node,offset)
+  return prefix.toString().length
+ }
+ const makeTabStop=el=>{
+  if(tabStop)tabStop.tabIndex=-1
+  el.tabIndex=0;tabStop=el
+ }
+ for(const [id] of marks){
+  let el=id<0?$('#paper h1'):$('#part'+id)
+  if(!el)continue
+  if(el.tagName==='FIGURE')el=el.querySelector('figcaption')
+  if(!el||!el.textContent.trim())continue
+  el.dataset.say=String(id);el.title='Слушать отсюда'
+  el.tabIndex=-1;el.setAttribute('aria-keyshortcuts','Enter')
+  playable.push(el)
+ }
+ if(playable.length)makeTabStop(playable[0])
+ paper.addEventListener('pointerdown',e=>{down=[e.clientX,e.clientY,performance.now()]},{signal,passive:true})
+ paper.addEventListener('pointercancel',()=>{down=null},{signal,passive:true})
+ const fromText=(el,e)=>{
+  const id=+el.dataset.say,cues=recording(narrator).fragments?.[id]
+  let offset=0
+  if(cues&&el.textContent===b.blocks[id]?.text){
+   const index=clickIndex(el,e)
+   for(const [letter,start] of cues)if(letter<=index)offset=start
+  }
+  makeTabStop(el)
+  setFollow(true)
+  open(stamp(id)+offset)
+  resumeFollow()
+ }
+ paper.addEventListener('click',e=>{
+  if(e.defaultPrevented||e.button!==0||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey||!getSelection()?.isCollapsed)return
+  if(e.target.closest('button,a,input,select,textarea,summary,label,.refs,.d9calc'))return
+  const el=e.target.closest('[data-say]')
+  if(!el)return
+  if(e.detail>0&&(!down||Math.hypot(e.clientX-down[0],e.clientY-down[1])>9||performance.now()-down[2]>560))return
+  fromText(el,e)
+ },{signal})
+ paper.addEventListener('keydown',e=>{
+  if(e.target.dataset.say===undefined||e.altKey||e.ctrlKey||e.metaKey||e.shiftKey)return
+  if(e.key==='Enter'){e.preventDefault();if(!e.repeat)fromText(e.target,e);return}
+  if(!['ArrowDown','ArrowUp'].includes(e.key))return
+  const next=playable[playable.indexOf(e.target)+(e.key==='ArrowDown'?1:-1)]
+  if(next){e.preventDefault();setFollow(false);makeTabStop(next);next.focus();next.scrollIntoView({block:'center'})}
+ },{signal})
+
  window.addEventListener('pagehide',remember,{signal})
  controls();mix();draw();reflectVoice()
  return {media,pause:()=>media.pause(),seekBlock:i=>{if(!dock.hidden){move(stamp(i));resumeFollow()}},destroy(){
-  remember();clearPhrase();life.abort();media.onpause=media.onplay=media.onended=media.ontimeupdate=media.onerror=media.onloadedmetadata=null
+  clearTimeout(pendingResize);remember();clearPhrase();life.abort();media.onpause=media.onplay=media.onended=media.ontimeupdate=media.onerror=media.onloadedmetadata=null
   media.pause();media.removeAttribute('src');media.load();audioContext?.close()
  }}
 }
@@ -1351,6 +1439,7 @@ $('#hamburger').onclick=()=>pop(!$('#nav').classList.contains('show'))
 $('#player').onclick=()=>pop($('#music').hidden,true)
 $('#mutePanel').onclick=()=>pop(false)
 function render(reset=true){
+ stopSky?.();stopSky=null;stopOrbs?.();stopOrbs=null
  pop(false);guestRanks.destroy();arcade9.destroy();endCinema?.();reader?.destroy();reader=null
  for(const d of $$('dialog[open]'))d.close()
  slides=[];reading=null
@@ -1374,7 +1463,7 @@ function render(reset=true){
  else if(id==='art')arts(a)
  else if(id==='videos')cinema()
  else if(id==='ranks')ranks(a,b)
- else if(id==='games')games()
+ else if(id==='games')games(a)
  else if(id==='join')join()
  else home()
  if(personal)$('#privateLabel').hidden=false

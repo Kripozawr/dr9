@@ -96,3 +96,89 @@ function drawCity(){
 drawCity()
 }
 })()
+
+// Animated weather lives in the city scene only.
+;(()=>{
+const choices={
+ snow:['Снег','M12 2v20M3.3 7l17.4 10M3.3 17 20.7 7M9 4l3 3 3-3M9 20l3-3 3 3M4 10l3-1-1-3M20 14l-3 1 1 3M4 14l3 1-1 3M20 10l-3-1 1-3'],
+ rain:['Дождь','M4 14a4 4 0 0 1 1-8 6 6 0 0 1 11.6 1A4 4 0 0 1 19 14H4ZM8 17l-2 4M13 17l-2 4M18 17l-2 4'],
+ leaves:['Листопад','M4 16C-1 5 15 6 20 2c1 10-1 20-13 17M3 22 15 10M10 15l4 .4M10 15V11'],
+ stars:['Звездопад','M15 2c1 6 2 7 7 8-5 1-6 2-7 8-1-6-2-7-7-8 5-1 6-2 7-8ZM2 17l4-4M5 22l6-6'],
+ clear:['Без эффектов','M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1 1m12 12 1 1M5 19l1-1M18 6l1-1M17 12a5 5 0 1 0-10 0 5 5 0 1 0 10 0']
+}
+const icon=k=>'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+choices[k][1]+'"/></svg>'
+window.weather9=root=>{
+ const life=new AbortController(),{signal}=life,reduce=matchMedia('(prefers-reduced-motion: reduce)')
+ let kind=reduce.matches?'clear':'snow',w=1,h=1,frame=0,last=0,live=true,parts=[],tick=0
+ try{let old=localStorage.getItem('dr9.sky');if(Object.hasOwn(choices,old))kind=old}catch{}
+ root.insertAdjacentHTML('beforeend','<canvas class="weatherSky" aria-hidden="true"></canvas><div class="weatherMenu"><button class="weatherChoice" aria-label="Погода над Роделией" aria-controls="weatherOptions" aria-expanded="false"></button><div id="weatherOptions" role="group" aria-label="Погода над Роделией" hidden>'+Object.keys(choices).map(k=>'<button data-weather="'+k+'" aria-pressed="false">'+icon(k)+choices[k][0]+'</button>').join('')+'</div></div>')
+ const menu=root.querySelector('.weatherMenu'),toggle=menu.querySelector('button'),list=menu.lastChild,canvas=root.querySelector('.weatherSky'),ctx=canvas.getContext('2d')
+ function close(){list.hidden=true;toggle.setAttribute('aria-expanded','false')}
+ toggle.onclick=()=>{list.hidden=!list.hidden;toggle.setAttribute('aria-expanded',String(!list.hidden))}
+ document.addEventListener('pointerdown',e=>{if(!menu.contains(e.target))close()},{signal})
+ menu.addEventListener('focusout',e=>{if(e.relatedTarget&&!menu.contains(e.relatedTarget))close()},{signal})
+ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!list.hidden){close();toggle.focus()}},{signal})
+ function size(){
+  w=canvas.clientWidth;h=canvas.clientHeight
+  const dpr=Math.min(2,window.devicePixelRatio||1)
+  canvas.width=w*dpr;canvas.height=h*dpr;ctx.setTransform(dpr,0,0,dpr,0,0)
+  const density={clear:0,rain:117,snow:200,stars:20,leaves:27}[kind]
+  parts=Array.from({length:Math.round(density*Math.max(.35,w*h/650000))},(_,i)=>({x:Math.random()*w,y:Math.random()*h,z:Math.random()**2,a:Math.random()*6.28,hue:i%4}))
+  paint(0)
+ }
+ function paint(dt){
+  const c=ctx
+  c.clearRect(0,0,w,h);tick+=dt
+  for(const p of parts){
+   const z=p.z,s=Math.sin(tick*1.35+p.a),v=.35+.95*z
+   let dx=0,dy=0
+   c.save();c.translate(p.x,p.y);c.globalAlpha=.43+.53*z
+   if(kind==='snow'){
+    dx=13*s+v*9;dy=20+z*48
+    c.fillStyle=p.hue===1?'#e1ddff':'#fff'
+    if(z>.86){
+     const r=2.8+z*2
+     c.rotate(p.a+tick*.38);c.strokeStyle='#fff6ff';c.lineWidth=1.1;c.lineCap='round'
+     for(let j=0;j<6;j++){
+      c.rotate(Math.PI/3);c.beginPath();c.moveTo(0,0);c.lineTo(r,0);c.moveTo(r*.48,0);c.lineTo(r*.76,-1.15);c.moveTo(r*.48,0);c.lineTo(r*.76,1.15);c.stroke()
+     }
+    }else{c.beginPath();c.arc(0,0,.7+z*1.8,0,Math.PI*2);c.fill()}
+   }else if(kind==='leaves'){
+    dx=30+40*s;dy=27+z*49
+    c.rotate(p.a+tick*.85+s);c.scale(4+z*6,(5+z*6)*(.25+.75*Math.abs(s)))
+    c.fillStyle=['#ff926b','#ffc37c','#ea5f86','#e57a49'][p.hue]
+    c.beginPath();c.moveTo(-1,0);c.quadraticCurveTo(-.22,-1.3,1,0);c.quadraticCurveTo(.1,1,-1,0);c.fill()
+    c.strokeStyle='#71204d';c.lineWidth=.09;c.beginPath();c.moveTo(-1.3,0);c.lineTo(.64,0);c.stroke()
+   }else if(kind==='rain'){
+    dy=450+z*280;dx=-dy*.2
+    c.strokeStyle='#b8d5ff';c.lineWidth=.7+z;c.globalAlpha*=.58;c.beginPath();c.moveTo(0,0);c.lineTo(3*v,-15*v);c.stroke()
+   }else{
+    dx=-150*v;dy=95*v;c.globalAlpha*=.6+.4*s
+    c.rotate(-.56);const g=c.createLinearGradient(0,0,70*v,0);g.addColorStop(0,'#ffd7fa');g.addColorStop(1,'#e965ff00');c.fillStyle=g;c.fillRect(0,-.8,70*v,1.6)
+    c.fillStyle='#ffedfd';c.beginPath();c.moveTo(-5,0);c.lineTo(-1,-1);c.lineTo(0,-6);c.lineTo(1,-1);c.lineTo(5,0);c.lineTo(1,1);c.lineTo(0,6);c.lineTo(-1,1);c.fill()
+   }
+   c.restore()
+   p.x+=dt*dx;p.y+=dt*dy
+   if(p.y>h+35){p.y=-12;p.x=Math.random()*w}
+   if(p.x< -70)p.x=w+20
+   if(p.x>w+24)p.x=-14
+  }
+ }
+ function schedule(){
+  cancelAnimationFrame(frame)
+  if(!live||document.hidden||signal.aborted||kind==='clear')return
+  frame=requestAnimationFrame(loop)
+ }
+ function loop(t){if(t-last>=30){paint(Math.min(.06,(t-last)/1000));last=t}schedule()}
+ function set(){
+  toggle.innerHTML=icon(kind)+'<b>'+choices[kind][0]+'</b><svg width="13" height="10" viewBox="0 0 12 9" fill="none" aria-hidden="true"><path d="M1 2l5 5 5-5" stroke="currentColor" stroke-width="1.5"/></svg>'
+  toggle.setAttribute('aria-label','Погода над Роделией · '+choices[kind][0])
+  for(const b of list.children)b.setAttribute('aria-pressed',String(b.dataset.weather===kind))
+  size();schedule()
+ }
+ for(const b of list.children)b.onclick=()=>{kind=b.dataset.weather;try{localStorage.setItem('dr9.sky',kind)}catch{}close();toggle.focus({preventScroll:true});set()}
+ const bounds=new ResizeObserver(size),view=new IntersectionObserver(([it])=>{live=it.isIntersecting;schedule()})
+ bounds.observe(canvas);view.observe(root);document.addEventListener('visibilitychange',schedule,{signal});set()
+ return ()=>{life.abort();bounds.disconnect();view.disconnect();cancelAnimationFrame(frame)}
+}
+})()
