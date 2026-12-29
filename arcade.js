@@ -5,36 +5,11 @@ const $ = (root,sel) => root.querySelector(sel)
 const TAU=Math.PI*2, clamp=(a,b,c)=>Math.max(b,Math.min(c,a))
 const lowMotion=()=>matchMedia('(prefers-reduced-motion: reduce)').matches
 const sprite=()=>window.kyu9.sprite()
-// Each stretch has five numbered gates. Spawning depends on the gate, not viewport width.
-const sectors={
- jump:[
- ['Вход в парк','Нажми у розовой стрелки, чтобы перепрыгнуть шипы. Лови звёзды над ними.'],
- ['Розарий','Зажми прыжок над широкой клумбой. Отпусти, чтобы быстрее опуститься.'],
- ['Фонари','Под высоким шипом лети без прыжка. Над низким ищи звезду.'],
- ['Живые изгороди','У высоких кристаллов две стрелки. Прыгни у розовой и повтори прыжок в воздухе у голубой.'],
- ['Полночь','Две стрелки — двойной прыжок. Отпускай прыжок перед висячим шипом.']
- ],
- fly:[
- ['Первый просвет','Каждое нажатие даёт взмах. Лети сквозь разломы и лови звёзды в центре.'],
- ['Плавучие скалы','Скалы движутся. Следи за звездой в просвете, чтобы выбрать высоту.'],
- ['Ветер','Стрелки показывают ветер. В потоке вверх взмахивай реже, в нисходящем чаще.'],
- ['Развилка','У красного шипа два пути. За звёздой — через узкий, в обход — через широкий.'],
- ['По ту сторону','Следи за ветром. Перед развилкой реши, стоит ли лететь за звездой.']
- ],
- orbit:[
- ['Тень луны','Красный крестик сулит столкновение. Нажми, чтобы развернуться. Голубое кольцо означает безопасный путь.'],
- ['Два полюса','На кольце две опасные зоны. Выбирай ближайшую звезду.'],
- ['Дрейф','Звезда и шипы скользят по кругу. Подлетай к звезде с той стороны, куда она движется.'],
- ['Лунная дорожка','У двойной волны два удара. После первого смотри, куда сместится звезда.'],
- ['Парад звёзд','Кольцо на орбите показывает, где Кью встретит удар без разворота. Целься в звезду.']
- ],
- shift:[
- ['Первые нити','Нажми, чтобы сменить нить. Лови звёзды и уклоняйся от шипов.'],
- ['Парные узлы','Шипы встречаются парами. Перелетай на соседнюю нить сразу после первой звезды.'],
- ['Рябь','Нити идут волнами. Кью повторяет их движение. Нажимай только для смены нити.'],
- ['Переплетение','Если звезда между нитями, смени нить, когда голубая метка поравняется с Кью.'],
- ['Клубок','Следи за сериями из трёх звёзд. На голубой метке начинай перелёт через середину.']
- ]
+const tips={
+ jump:'Прыгай у розовой стрелки. Голубая подскажет, когда прыгнуть ещё раз в воздухе.',
+ fly:'Коснись поля для взмаха. Лови звёзды в просветах между скалами.',
+ orbit:'Развернись, если видишь красный крестик. Голубое кольцо означает безопасный путь.',
+ shift:'Нажми, чтобы сменить нить. Лови звёзды и уклоняйся от шипов.'
 }
 const challenge={
  jump:'Двойной прыжок с начала игры. Розовая стрелка — взлёт, голубая — ещё один прыжок.',
@@ -48,14 +23,6 @@ const specialTips={
  orbit:'Кольцо показывает, где окажется Кью на исходе времени. Голубой контур означает безопасную посадку, красный крестик предупреждает об ударе. Звезда отмечает середину безопасной дуги. Если видишь «1 / 2», сразу после удара начнётся короткий отсчёт до второго.',
  shift:'Выбирай нить с белой звездой. Если на обеих нитях по шипу, Кью должен быть в полёте. Нажми, когда голубая метка подлетит к Кью. В этот момент смена нити станет медленнее.'
 }
-const goals={
- jump:['Зажги фонари в парке','Укрась аллею звёздами','Зажги весь сад'],
- fly:['Собери свет для Кью','Освети путь через разлом','Зажги звёздную тропу'],
- orbit:['Верни луне её звёзды','Собери лунный венец','Зажги созвездие Кью'],
- shift:['Сплети звёздную нить','Укрась крылья Кью','Сплети хвост кометы']
-}
-const sectorOf=score=>Math.min(4,Math.floor(score/5))
-const printNumber=n=>String(n).padStart(2,'0')
 const round=(c,x,y,w,h,r,fill)=>{c.beginPath();c.roundRect(x,y,w,h,r);c.fillStyle=fill;c.fill()}
 const disc=(c,x,y,r,fill)=>{c.beginPath();c.arc(x,y,r,0,TAU);c.fillStyle=fill;c.fill()}
 const line=(c,x,y,X,Y,w,color)=>{c.strokeStyle=color;c.lineWidth=w;c.beginPath();c.moveTo(x,y);c.lineTo(X,Y);c.stroke()}
@@ -105,7 +72,7 @@ function mount(container){
  destroy()
  let expert=false
  const profile=(id=kind)=>expert?id+'.expert':id
- const pressure=n=>clamp((n-20)/35,0,1)
+ const pressure=n=>n/(n+24)
  for(const id of Object.keys(routes)){readBest(id);readBest(id+'.expert')}
  container.innerHTML=`
  <section class="a9">
@@ -122,7 +89,7 @@ function mount(container){
   <div class="a9panel a9game">
     <div class="a9hud">
      <div class="a9route">
-      <span class="a9label" data-sector></span><strong data-street></strong>
+      <span class="a9label" data-flight></span><strong data-street></strong>
      </div>
      <div class="a9quest">
       <span data-goal></span><strong>✦ <span data-stars></span></strong>
@@ -139,7 +106,6 @@ function mount(container){
       </button>
      </div>
     </div>
-    <div class="a9progress" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
     <div class="a9screen" tabindex="0" role="button" aria-label="Игровое поле. Нажми для взлёта.">
      <canvas aria-hidden="true"></canvas>
      <div class="a9overlay" hidden aria-live="polite"><b></b><span></span><em></em></div>
@@ -147,13 +113,12 @@ function mount(container){
     <div class="a9bar"><p class="a9tip" aria-live="polite"></p><button class="a9btn a9hot" type="button" data-play>Играть</button></div>
    </div>
    <p class="a9notice" role="status"></p>
-   <details class="a9panel a9guide"><summary>Как играть <span data-level></span></summary>
+   <details class="a9panel a9guide"><summary>Как играть</summary>
     <p class="a9desc" data-how></p>
     <p class="a9desc" data-expert></p>
-    <div data-map></div>
-    <p class="a9desc">Пройденное препятствие или удар волны дают одно очко. Каждые пять очков открывают уровень. После 20 очков темп растёт до 55, а дальше можно лететь без конца.</p>
+    <p class="a9desc">За каждое препятствие или удар волны получишь очко. Чем дольше летишь, тем выше скорость.</p>
     <p class="a9desc">Собирай звёзды подряд, чтобы продлить серию. Если пропустишь звезду, серия прервётся. При столкновении полёт закончится.</p>
-    <p class="a9desc">У каждой игры есть своя цель. Собери нужное число звёзд за один полёт. В следующем полёте тебя ждёт новая цель. <span data-history></span></p>
+    <p class="a9desc"><span data-history></span></p>
     <p class="a9desc">Коснись поля или нажми пробел либо ↑. Клавиша P ставит полёт на паузу и возобновляет его. Для смены режима во время полёта сначала нажми паузу.</p>
     <p class="a9desc" data-local></p>
    </details>
@@ -161,9 +126,9 @@ function mount(container){
  const root=$(container,'.a9'),q=sel=>$(root,sel),field=q('.a9screen'),canvas=q('canvas'),c=canvas.getContext('2d')
  const pauseBtn=q('[data-pause]'),playBtn=q('[data-play]'),info=q('.a9notice')
  const overlay=q('.a9overlay')
- const H=370,ground=H-41,rest=ground-36,wide=q('[data-wide]'),progress=q('.a9progress')
+ const H=370,ground=H-41,rest=ground-36,wide=q('[data-wide]')
  const radius=14
- let airJump=false,phase=0,flap=0,flair='',flash=0,finishNote='',startBest=0,sector=-1,gate=0,pace=0
+ let airJump=false,phase=0,flap=0,flair='',flash=0,finishNote='',startBest=0,gate=0,pace=0
  const isWide=()=>root.classList.contains('a9wide')
  let w=700,x=105,y,v,kind='jump',fly=false,raf=0,mode='idle',was=0,clock=0,score=0,obstacles=[],distance=0,holding=false,dust=[],layers=[],sky
  let buffered=0,alive=true,nextGap=0,endedAt=0,livePage=true
@@ -179,19 +144,16 @@ function mount(container){
   items[id]={b,result,name}
  }
  const goalBadge=q('[data-stars]'),goalName=q('[data-goal]'),goalDots=q('[data-streak]')
- let stars=0,streak=0,runGoal=3,completed=false,bestStreak=0,spark=0
- function newGoal(){
-  stars=streak=bestStreak=spark=0;completed=false
-  const best=starBest[profile()]||0
-  runGoal=best<3?3:best<7?7:best<12?12:best+1
-  goalName.textContent=runGoal>12?'Побей свой рекорд звёзд':goals[kind][[3,7,12].indexOf(runGoal)]
-  q('[data-history]').textContent=best?'Рекорд звёзд за полёт — '+best+' ✦.':'Первая цель — три звезды.'
-  refreshGoal()
+ let stars=0,streak=0,bestStreak=0,spark=0
+ function resetStars(){
+  stars=streak=bestStreak=spark=0
+  goalName.textContent='Звёзды'
+  q('[data-history]').textContent='Рекорд звёзд за полёт — '+(starBest[profile()]||0)+' ✦.'
+  refreshStars()
  }
- function refreshGoal(){
-  goalBadge.textContent=stars+(completed?' ✓':' / '+runGoal)
+ function refreshStars(){
+  goalBadge.textContent=stars
   goalDots.setAttribute('aria-label','Звёзд подряд — '+streak)
-  root.classList.toggle('has-prize',completed)
   goalDots.textContent='✦ × '+streak
  }
  function point(perfect,px,py){
@@ -210,39 +172,23 @@ function mount(container){
    }
    if(streak>1){announce('Идеально  ✦ × '+streak);flash=.7}
    else{announce('Звезда  +1');flash=.5}
-   if(stars===runGoal){
-    completed=true
-    goalName.textContent='Цель выполнена'
-    announce('Цель выполнена!');flash=1.5
-   }
   }else if(streak){streak=0}
-  refreshGoal();records();route()
+  refreshStars();records();route()
  }
  function records(){
-  let open=0
   for(const [id,{b,result,name}] of Object.entries(items)){
    const n=best9[profile(id)]
    result.textContent=n||''
    b.title=name+' · Рекорд '+n
    b.setAttribute('aria-label',b.title)
-   open+=sectorOf(n)+1
   }
-  q('[data-level]').textContent='Открыто '+open+' / 20'
   q('[data-local]').textContent=durable?'Рекорды сохраняются отдельно для каждого маршрута и режима в этом браузере.':'Браузер запретил сохранение. Рекорды останутся до обновления страницы.'
  }
  function announce(text){flair=text;flash=1.15}
  function route(){
-  const index=sectorOf(score),newZone=index!==sector
-  sector=index
-  const [name,tip]=sectors[kind][sector]
-  if(newZone){
-   q('[data-sector]').textContent=(expert?'★ ':'')+'Ур. '+printNumber(sector+1)
-   q('[data-street]').textContent=name
-   q('.a9tip').textContent=expert&&index===0?challenge[kind]:tip
-   root.querySelectorAll('.a9step').forEach((el,i)=>el.classList.toggle('current',i===sector))
-   if(mode==='run'&&score&&!(stars===runGoal&&flash>1.3)){announce('Уровень '+(sector+1)+' · '+name);flash=1.1}
-  }
-  ;[...progress.children].forEach((el,i)=>el.classList.toggle('done',i<score%5||sector===4))
+  q('[data-flight]').textContent=expert?'✦ Эксперт':'∞'
+  q('[data-street]').textContent=routes[kind]
+  q('.a9tip').textContent=expert?challenge[kind]:tips[kind]
   q('[data-score]').textContent=String(score)
   q('[data-best]').textContent=String(best9[profile()])
  }
@@ -278,7 +224,7 @@ function mount(container){
    btn.disabled=running
    btn.setAttribute('aria-pressed',String((btn.dataset.difficulty==='expert')===expert))
   }
-  q('[data-rule]').textContent=paused?'Смена режима начнёт новый полёт':expert?'Сложные препятствия с первого уровня':'Рекорды режимов считаются отдельно'
+  q('[data-rule]').textContent=paused?'Смена режима начнёт новый полёт':expert?'Больше препятствий с самого старта':'Рекорды режимов считаются отдельно'
   pauseBtn.disabled=!running&&!paused
   root.dataset.phase=mode
   const pauseLabel=paused?'Продолжить':'Пауза'
@@ -429,7 +375,7 @@ function mount(container){
     c.drawImage(f,i,0)
     if(stars)for(let k=0;k<2;k++){
      const px=i+48+k*288,py=ground-148
-     glow(c,px,py,36+spark*25,completed?'#ff0676e6':'#ff0996a8')
+     glow(c,px,py,36+spark*25,streak>=3?'#ff0676e6':'#ff0996a8')
      star(c,px,py,3.8+spark*4,'#ffe9fe')
      if(stars>1)for(let t=0;t<Math.min(stars,5);t++){
       const a=clock+t*TAU/5
@@ -452,31 +398,31 @@ function mount(container){
  const special=()=>kind==='orbit'||kind==='shift'
  let theta,direction,roundTime,wave,ring,rail,target,change,origin,tracks,trails,crossTime
  function spawnWave(echo=false){
-  const n=score,lev=sectorOf(n),rush=pressure(n),pattern=n%5
-  const pair=!echo&&n>=(expert?2:15)&&n%5===2
-  const duration=(echo?1.06:[2.15,1.9,1.7,1.52,1.4][lev])*(expert?.84:1)*(1-rush*.14)
-  const omega=[1.09,1.26,1.46,1.66,1.92][lev]*(expert?1.22:1)*(1+rush*.18)*(echo?1.22:1)
-  const drift=lev>=2||expert?(n%2?1:-1)*(.42+lev*.06+rush*.18):0
-  const count=echo?2:lev===0?(expert?2:1):lev===1?2:lev===2?1:lev===3?2:(n%3===0?3:2)
+  const n=score,rush=pressure(n),pattern=n%5
+  const pair=!echo&&n%(expert?5:11)===(expert?2:8)
+  const duration=(echo?1.06:2.08-.86*rush)*(expert?.84:1)
+  const omega=(1.12+1.12*rush)*(expert?1.22:1)*(echo?1.22:1)
+  const drift=expert||n%3===2?(n%2?1:-1)*(.42+rush*.38):0
+  const count=echo?2:expert?(n%4===3?3:2):n%3===1?2:1
   // Vary the safe line relative to the trajectory. The intended reversal always
   // falls between 22% and 74% of the countdown, including a short second pulse.
   const bias=pattern===2||n%7===4?Math.PI/count:Math.sin(n*2.7)*.21
   let angle=theta+omega*duration*direction+bias
-  if(n>=5||expert){
+  if(n>0||expert){
    const f=.48+.255*Math.sin(n*1.89+.4)
    const coast=n%7===4||n%6===1
    angle=theta+omega*duration*direction*(coast?1:1-2*f)-Math.PI/count
   }
-  const half=(count===1?(lev===0?.81:1.04):count===2?.665:.48)+(expert?.085:0)+rush*.064
+  const half=(count===1?.81+rush*.23:count===2?.665:.48)+(expert?.085:0)+rush*.064
   ring={duration,omega,drift,count,angle,half,pair,echo}
   roundTime=duration
  }
  function spawnTrack(t){
-  const n=wave++,level=sectorOf(n)
+  const n=wave++
   let side=[1,-1,1,1,-1,-1,1,-1,-1,1,1,-1,1,-1,1,1,-1,-1,1,-1,-1,1,1,-1,1,-1,1][n%27]
-  const middle=n>=(expert?3:15)&&n%6===3
-  const flip=!middle&&level>=3&&(n%3===0||n%5===1)
-  if((expert||level===4)&&n%6<3)side=n%6===1?-1:1
+  const middle=n%(expert?6:12)===(expert?3:9)
+  const flip=!middle&&(expert?n%3===0||n%5===1:n%8===6)
+  if(expert&&n%6<3)side=n%6===1?-1:1
   tracks.push({n,t,side,flip,middle,passed:false})
  }
  function resetSpecial(){
@@ -486,9 +432,9 @@ function mount(container){
   for(let i=0;i<4;i++)addTrack()
  }
  function addTrack(){
-  const pre=tracks.at(-1),lev=sectorOf(pre.n)
-  const burst=(expert||lev===4)&&pre.n%6<2
-  const base=burst?.54:lev>=1&&pre.n%5===1?.71-lev*.044:[1.32,1.19,1.05,.95,.84][lev]
+  const pre=tracks.at(-1),rush=pressure(pre.n)
+  const burst=expert&&pre.n%6<2
+  const base=burst?.54:pre.n%5===3?.79-rush*.2:1.3-.51*rush
   const gap=pre.middle||pre.n%6===2?Math.max(.79,base*(expert?.79:1)):Math.max(.416,base*(expert?.82:1)*(1-.18*pressure(pre.n)))
   spawnTrack(pre.t+gap)
  }
@@ -794,29 +740,30 @@ function mount(container){
   else if(o.type==='lift')o.height=53+beat*15
  }
  function obstacle(at){
-  const n=gate++,tier=sectorOf(n),slot=n%5,rush=pressure(n)
+  const n=gate++,rush=pressure(n)
   const o={x:at,n,passed:false}
   if(fly){
    o.width=48
-   o.type=tier===0?'gate':tier===1?'sway':tier===2?'wind':tier===3?'lock':['wind','sway','lock','wind','sway','lock'][n%6]
+   o.type=['gate','sway','wind','gate','lock','sway','wind'][n%7]
    o.flow=o.type==='wind'?((n%4===0||n%4===1)?1:-1):0
-   o.open=[196,179,174,168,152][tier]+(o.type==='lock'?10:0)
-   o.base=n===0?H*.5:(H*.5+Math.sin(n*1.48)*(38+tier*4))
+   o.open=(196-44*rush)+(o.type==='lock'?10:0)
+   o.base=n===0?H*.5:(H*.5+Math.sin(n*1.48)*(38+16*rush))
    o.open-=rush*15+(expert?22:0)
-   if(n>=(expert?3:15)&&n%5===3){
+   if(n%(expert?5:11)===(expert?3:7)){
     o.type='fork';o.open=214;o.base=H*.5+Math.sin(n*1.75)*14;o.flow=0;o.fork=n%2?1:-1
-   }else if(expert&&n%5===2&&tier<2)o.type='sway'
-   nextGap=[223,232,248,247,233][tier]+12*Math.sin(n*3.77)-rush*18
+   }else if(expert&&n%5===2)o.type='sway'
+   nextGap=(231+13*rush)+12*Math.sin(n*3.77)-rush*18
    if(o.fork||n%5===2)nextGap+=25
   }else{
-   o.type=tier===0?'roof':tier===1?['bridge','roof','bridge','roof','bridge'][slot]:tier===2?['high','low','high','roof','low'][slot]:tier===3?['lift','roof','lift','high','lift'][slot]:['low','bridge','high','lift','roof','high','bridge','lift','low','roof','bridge'][n%11]
-   if(n>=(expert?2:15)&&n%5===2)o.type='crown'
+   o.type=['roof','bridge','low','high','lift','roof','high','bridge','lift','low','roof'][n%11]
+   const crownAt=i=>i%(expert?5:11)===(expert?2:8)
+   if(crownAt(n))o.type='crown'
    o.drone=o.type==='high'||o.type==='low'
    o.width=o.type==='bridge'?Math.round(speed(n)*.51):o.drone?44:34+(n*13)%22
    o.height=o.type==='bridge'?64:n===0?40:42+((n*19)%23)
    if(o.type==='crown'){o.height=135;o.width=52}
-   const doubleSoon=n+1>=(expert?2:15)&&(n+1)%5===2
-   const gap=o.type==='bridge'?1.61:o.type==='crown'?1.63:1.55-tier*.071+.07*Math.sin(n*3.6)-rush*.12-(expert?.16:0)
+   const doubleSoon=crownAt(n+1)
+   const gap=o.type==='bridge'?1.61:o.type==='crown'?1.63:1.55-rush*.28+.07*Math.sin(n*3.6)-rush*.12-(expert?.16:0)
    // Reserve enough time to land, even with a double jump followed by another obstacle.
    nextGap=speed(n)*Math.max(doubleSoon?(o.type==='bridge'?1.78:1.47):1.015,gap)
   }
@@ -828,8 +775,8 @@ function mount(container){
  }
  function reset(){
   airJump=false;y=fly?H*.5:rest;v=0;distance=0;clock=.35;score=0;obstacles=[];dust=[];holding=false;buffered=0
-  phase=0;flap=0;flash=0;finishNote='';sector=-1;gate=0;pace=speed()
-  trails=[];newGoal()
+  phase=0;flap=0;flash=0;finishNote='';gate=0;pace=speed()
+  trails=[];resetStars()
   if(special())resetSpecial()
   else{
    obstacle(Math.min(w*(fly?.55:.49),x+(fly?246:310)))
@@ -843,13 +790,6 @@ function mount(container){
   root.dataset.difficulty=expert?'expert':'normal'
   q('[data-how]').textContent=specialTips[kind]
   q('[data-expert]').textContent='Эксперт. '+challenge[kind]
-  const map=q('[data-map]');map.replaceChildren()
-  sectors[kind].forEach(([name,tip],i)=>{
-   const item=el(map,'div','a9step','')
-   el(item,'b','',printNumber(i+1)+' · '+name)
-   el(item,'span','a9label',i===4?'20+':i*5+'–'+(i*5+4))
-   el(item,'p','a9desc',tip)
-  })
   info.textContent='';reset();stage();update();paint();schedule()
  }
  function attempt(){
@@ -888,7 +828,6 @@ function mount(container){
  function finish(note){
   finishNote=note;mode='over';endedAt=performance.now();holding=false;update()
   if(stars)q('[data-history]').textContent='Рекорд звёзд за полёт — '+starBest[profile()]+' ✦.'
-  if(completed)info.textContent='✦ Цель выполнена. Следующий полёт откроет новую цель.'
  }
  function hit(o){
   // Test the body of the bat, leaving the wingtips free to skim a crystal.
@@ -988,7 +927,7 @@ function mount(container){
  on(root,'keyup',e=>{if(e.code==='Space'||e.key==='ArrowUp'||e.key==='Enter')holding=false})
  on(window,'storage',e=>{
   const id=Object.keys(routes).map(id=>profile(id)).find(id=>e.key===key(id)||e.key===key(id)+'.stars')
-  if(id){readBest(id);records();if(mode==='idle')newGoal();route()}
+  if(id){readBest(id);records();if(mode==='idle')resetStars();route()}
  })
  on(document,'visibilitychange',()=>{if(document.hidden)pause()})
  on(window,'blur',pause)
@@ -1245,7 +1184,6 @@ const colors=[
  ['#fff','#e184ff','#6f339a','✧','призма'],
  ['#fffcfa','#ff7859','#930e4d','✹','комета']
 ]
-const stages=['Млечный сад','Лунная арка','Сердце Кью','Два крыла','Неоновые соты','Осколки льда','Розовая ночь','Сады Уэстры','Кольцо Пандемониума']
 const storage='dr9.stars.1.'
 const num=k=>{try{return Math.max(0,+localStorage.getItem(storage+k)||0)}catch{return 0}}
 const put=(k,v)=>{try{localStorage.setItem(storage+k,String(v))}catch{}}
@@ -1274,36 +1212,53 @@ window.orbs9=host=>{
  const stop=new AbortController(),on=(el,t,cb)=>el.addEventListener(t,cb,{signal:stop.signal})
  const q=s=>host.querySelector(s),op=k=>q('[data-op="'+k+'"]')
  host.innerHTML=`<section class="starsGame">
- <div class="starTable"><div class="orbHUD">
- <div><small>Уровень</small><strong data-stage></strong></div><div><small>Счёт</small><strong data-pts>0</strong></div>
- <div><small>Рекорд</small><strong data-pb>0</strong></div>
+ <div class="starTable"><div class="orbitSwitch" role="group" aria-label="Сложность Звездопада">
+ <button data-orbit="0">Обычный</button><button data-orbit="1"><span aria-hidden="true">✦</span> Эксперт</button></div><div class="orbHUD">
+ <div><small>Счёт</small><strong data-pts>0</strong></div><div><small>Рекорд</small><strong data-pb>0</strong></div>
+ <div><small>Шарики</small><strong data-left></strong></div>
  ${icon('pause','Пауза')}${icon('wide','Развернуть игру')}</div>
  <div class="orbBoard"><canvas width="792" height="1084" tabindex="0" aria-label="Звездопад. Стрелками выбери угол, пробелом стреляй, клавишей X меняй цвет."></canvas>
- <div class="orbCard" hidden><div>${kyu9.sprite()}<strong></strong><p></p><button class="btn mainBtn" data-continue>Продолжить</button></div></div>
+ <div class="orbCard" hidden><div>${kyu9.sprite()}<strong></strong><p></p><button class="btn mainBtn" data-continue>Продолжить</button><button class="btn" data-reset hidden>Начать заново</button></div></div>
  </div>
- <div class="orbBar"><button data-op="swap">${svg('swap')} Сменить</button><button data-fire>Выстрел</button>${icon('restart','Начать уровень заново')}</div>
+ <div class="orbBar"><button data-op="swap">${svg('swap')} Сменить</button><button data-fire>Выстрел</button>${icon('restart','Начать заново')}</div>
  <div class="orbStatus" role="status"></div>
  </div>
- <div class="starManual"><div class="kicker">Кью &nbsp; / &nbsp; <span data-number></span></div><h2 data-name></h2>
- <p>Собери рядом <b>три сферы одного цвета</b>. Они лопнут, а всё, что потеряет связь с потолком, упадёт. Успей очистить небо, пока сферы не коснулись красной линии.</p>
- <div class="orbLife"><span>Осталось промахов</span><strong data-chances></strong></div>
+ <div class="starManual"><div class="kicker">Кью &nbsp; / &nbsp; <span data-mode></span></div><h2>До последнего шарика</h2>
+ <p>Собери рядом <b>три шарика одного цвета</b>. Группа лопнет, а шарики без опоры упадут. Очисти всё поле, чтобы победить. Время и выстрелы без ограничений.</p>
+ <div class="orbLife"><span>Серия попаданий</span><strong data-chain></strong></div>
  <div class="orbMeter"><i></i></div><small data-reward></small>
- <div class="orbBonus"><img src="${sprites[5].toDataURL()}" alt=""><div><b>Призма</b><p>После 12 снятых сфер принимает цвет самой большой соседней группы.</p></div></div>
- <div class="orbBonus"><img src="${sprites[6].toDataURL()}" alt=""><div><b>Комета</b><p>За три удачных выстрела подряд. Взрывает сферы в радиусе двух рядов.</p></div></div>
- <details><summary>Управление и подсказки</summary><p>Наведи курсор или веди пальцем и отпусти. Для отмены опусти палец к Кью. От стен можно отскакивать. Кнопка «Сменить» меняет местами текущую и следующую сферы.</p><p>С клавиатуры — стрелки, пробел, X для смены и P для паузы. Промахи приближают новый ряд. На сложных уровнях добавляются цвета. Прогресс сохраняется после победы.</p></details>
- <div class="stageSelect" role="group" aria-label="Выбрать уровень"></div>
+ <div class="orbBonus"><img src="${sprites[5].toDataURL()}" alt=""><div><b>Призма</b><p><span data-prism></span> Принимает цвет самой большой соседней группы.</p></div></div>
+ <div class="orbBonus"><img src="${sprites[6].toDataURL()}" alt=""><div><b>Комета</b><p><span data-comet></span> Снимает соседние сферы вместе со льдом.</p></div></div>
+ <div class="orbFrost" hidden><span aria-hidden="true">❄</span><p><b>Лёд.</b> Первое совпадение разбивает корку. Сама сфера остаётся на поле. Можно сбить опору над ней.</p></div>
+ <details><summary>Управление и подсказки</summary><p>Веди пальцем или мышью по полю и отпусти для выстрела. Чтобы отменить выстрел, опусти палец к Кью. Шарик отскакивает от стен. «Сменить» меняет местами текущий и следующий шарики.</p>
+ <p>За лопнувший шарик получишь 10 очков, за упавший — 20. Попадания подряд дают множитель до ×5. Промах обнуляет серию. Если места внизу не хватит, Кью уберёт лишний шарик и даст комету.</p>
+ <p>В «Эксперте» пять цветов, лёд и короткий прицел. Для каждого режима сохраняются своя партия и рекорд.</p>
+ <p>На клавиатуре используй стрелки для прицеливания, пробел для выстрела, X для смены и P для паузы.</p></details>
  </div></section>`
  const root=q('.starsGame'),canvas=q('canvas'),c=canvas.getContext('2d'),card=q('.orbCard'),reduce=matchMedia('(prefers-reduced-motion: reduce)').matches
  c.scale(2,2)
- let board,level=Math.min(stages.length-1,num('stage')),unlocked=Math.min(stages.length-1,num('open')),best=num('best')
- let parity=0,score=0,shots=0,charge=0,chain=0,maxMiss=5,left=5,next,ammo,queue=[],angle=0,ball=null,state='aim',drag=null,items=[],now=0,last=0,raf=0,visible=true,prevAim=0
- const point=(row,col)=>({x:R*(1+2*col+((row+parity)&1)),y:R+row*S,row,col})
+ let board,best,expert=false,threshold,streakGoal
+ const slot=k=>(expert?'expert.':'')+k
+ function difficulty(hard){
+  expert=hard
+  put('difficulty',+hard)
+  best=num(slot('best'))
+  threshold=expert?26:18;streakGoal=expert?6:5
+   for(const btn of root.querySelectorAll('[data-orbit]'))btn.setAttribute('aria-pressed',String(+btn.dataset.orbit===+hard))
+  root.classList.toggle('starExpert',hard)
+  if(!restore())begin()
+ }
+ for(const btn of root.querySelectorAll('[data-orbit]')){
+  btn.onclick=()=>{if(expert!==!!+btn.dataset.orbit)difficulty(!!+btn.dataset.orbit)}
+ }
+ let score=0,shots=0,charge=0,chain=0,next,ammo,queue=[],angle=0,ball=null,state='aim',drag=null,items=[],now=0,last=0,raf=0,visible=true,prevAim=0
+ const point=(row,col)=>({x:R*(1+2*col+(row&1)),y:R+row*S,row,col})
  const key=(r,k)=>r*12+k
  const at=(r,k)=>board.get(key(r,k))
- const valid=(r,k)=>r>=0&&k>=0&&k<11-((r+parity)&1)
+ const valid=(r,k)=>r>=0&&k>=0&&k<11-(r&1)
  const place=(r,k,color)=>{const a={...point(r,k),color};board.set(key(r,k),a);return a}
  function near(a){
-  const adj=[],n=((a.row+parity)&1)-1
+  const adj=[],n=(a.row&1)-1
   for(const [r,k] of [[0,1],[0,-1],[-1,n],[-1,n+1],[1,n],[1,n+1]]){
    const row=a.row+r,col=a.col+k
    if(valid(row,col))adj.push(point(row,col))
@@ -1322,55 +1277,83 @@ window.orbs9=host=>{
  const roll=()=>{const colors=activeColors();return colors[Math.floor(Math.random()*colors.length)]??0}
  const fresh=a=>a>4||activeColors().includes(a)?a:roll()
  function line(r){
-  const count=3+(level>=2?1:0)+(level>=5?1:0)
+  const count=expert?5:4
   for(let k=0;valid(r,k);k++){
-   const x=point(r,k).x/W
-   const gap=level%3===0?(r>1&&Math.abs(x-.5)<(r-1)*.067):
-    level%3===1?(r>=3&&Math.abs(x-.5)>.49-.062*(r-2)):
-    (r>1&&Math.abs(x-.5)>.27&&Math.abs(x-.5)<.38)
-   if(gap||r>3&&Math.random()<.14)continue
+   if(r>4&&Math.random()<(r-4)*.1)continue
    const neighbor=at(r,k-1)
    let col=Math.floor(Math.random()*count)
-   if(neighbor&&Math.random()<.31)col=neighbor.color
-   place(r,k,col)
+   if(neighbor&&Math.random()<(expert?.04:.13))col=neighbor.color
+   // Break up very long runs, but leave a few pairs to aim for.
+   if(neighbor?.color===col&&at(r,k-2)?.color===col)col=(col+1)%count
+   const tile=place(r,k,col)
+   if(expert&&r>0&&Math.random()<.19)tile.frozen=true
   }
- }
- function advance(){
-  const old=board;board=new Map();parity^=1
-  for(const o of old.values())place(o.row+1,o.col,o.color)
-  line(0)
  }
  function tell(t){q('.orbStatus').textContent=t}
  function status(){
-  for(const [sel,val] of [['[data-stage]',level+1],['[data-number]',(level+1)+' из '+stages.length],['[data-pts]',score],['[data-name]',stages[level]],['[data-pb]',best],['[data-chances]',left+' / '+maxMiss],['[data-reward]','До призмы · '+(12-charge)+' сфер']])q(sel).textContent=val
-  q('.orbMeter i').style.width=100*charge/12+'%'
+  q('[data-pts]').textContent=score
+  q('[data-pb]').textContent=best
+  q('[data-left]').textContent=board.size
+  q('[data-mode]').textContent=expert?'Эксперт':'Обычный'
+  q('[data-chain]').textContent=chain+' · ×'+Math.max(1,Math.min(chain,5))
+  q('[data-reward]').textContent='Заряд призмы · '+charge+' / '+threshold
+  q('.orbMeter i').style.width=100*charge/threshold+'%'
+  q('[data-prism]').textContent='За '+threshold+' сфер в обычных совпадениях.'
+  q('[data-comet]').textContent='За '+streakGoal+' совпадений подряд.'
+  q('.orbFrost').hidden=!expert
   const pause=state==='pause'
   const title=pause?'Продолжить':'Пауза'
   op('pause').innerHTML=svg(pause?'play':'pause')
   op('pause').title=title;op('pause').setAttribute('aria-label',title)
   op('pause').disabled=!['aim','pause'].includes(state)
   q('[data-fire]').disabled=op('swap').disabled=state!=='aim'||!!ball
+  op('restart').disabled=!!ball||state==='confirm'
+  for(const btn of root.querySelectorAll('[data-orbit]'))btn.disabled=!!ball
   op('swap').title='Сейчас — '+colors[ammo][3]+', дальше — '+colors[next][3]
-  for(const b of q('.stageSelect').children){
-   b.disabled=+b.value>unlocked
-   b.setAttribute('aria-pressed',String(+b.value===level))
-  }
   card.hidden=state==='aim'
   if(!card.hidden){
-   const won=state==='win',done=level===stages.length-1
-   q('.orbCard strong').textContent=pause?'Пауза':won?(done?'Все созвездия собраны!':'Небо чисто!'):'Сферы у черты'
-   q('.orbCard p').textContent=pause?'Присмотрись к цветам по краям. Туда можно попасть от стены.':'Счёт '+score+' · Выстрелов '+shots
-   q('[data-continue]').textContent=pause?'Продолжить':won?(done?'Первый уровень':'Следующий уровень'):'Ещё раз'
+   const confirm=state==='confirm'
+   q('.orbCard strong').textContent=confirm?'Начать заново?':pause?'Пауза':'Небо чисто!'
+   q('.orbCard p').textContent=confirm?'Текущая партия сбросится. Рекорд сохранится.':'Счёт '+score+' · Выстрелов '+shots
+   q('[data-continue]').textContent=state==='win'?'Сыграть ещё':'Продолжить'
+   q('[data-reset]').hidden=!confirm
   }
  }
- function begin(n){
-  level=n;put('stage',level);board=new Map();parity=0;ball=null;drag=null;queue=[];items=[]
-  maxMiss=level<3?6:level<6?5:4;left=maxMiss;score=shots=charge=chain=0
-  for(let r=0;r<5+Math.floor(level/2);r++)line(r)
+ // The last settled board is kept independently for each mode.
+ function save(){
+  try{
+   const k=storage+slot('endless')
+   if(state==='win'){localStorage.removeItem(k);return}
+   const cells=[...board.values()].map(a=>[a.row,a.col,a.color,!!a.frozen])
+   localStorage.setItem(k,JSON.stringify({cells,score,shots,charge,chain,ammo,next,queue}))
+  }catch{}
+ }
+ function restore(){
+  try{
+   const data=JSON.parse(localStorage.getItem(storage+slot('endless')))
+   if(!data?.shots||!data.cells.length||data.cells.length>143)return false
+   board=new Map()
+   for(const [r,k,col,frozen] of data.cells){
+    if(![r,k,col].every(Number.isInteger)||!valid(r,k)||r>12||col<0||col>4)return false
+    place(r,k,col).frozen=frozen
+   }
+   if(![data.score,data.shots,data.charge,data.chain].every(x=>Number.isSafeInteger(x)&&x>=0)||
+      ![data.ammo,data.next,...data.queue].every(x=>Number.isInteger(x)&&x>=0&&x<=6))return false
+   ;({score,shots,charge,chain,ammo,next,queue}=data)
+   ball=drag=null;items=[];angle=0;state='aim'
+   tell('Продолжаем партию · Выстрелов '+shots)
+   status();paint();schedule()
+   return true
+  }catch{return false}
+ }
+ function begin(){
+  board=new Map();ball=null;drag=null;queue=[];items=[]
+  score=shots=charge=chain=0
+  for(let r=0;r<(expert?9:8);r++)line(r)
   const keep=attached();for(const [k,a] of board)if(!keep.has(a))board.delete(k)
   state='aim';ammo=roll();next=roll();angle=0
-  tell('Прицелься и отпусти. Подсветка показывает место попадания.')
-  status();paint();schedule()
+  tell(expert?'✦ Пять цветов, лёд и короткий прицел.':'Соедини три шарика одного цвета.')
+  save();status();paint();schedule()
  }
  function togglePause(){
   if(!['pause','aim'].includes(state))return
@@ -1378,7 +1361,7 @@ window.orbs9=host=>{
  }
  function swap(){
   if(ball||state!=='aim')return
-  ;[ammo,next]=[next,ammo];tell('На старте — '+colors[ammo][3]+'.');status();paint()
+  ;[ammo,next]=[next,ammo];tell('На старте — '+colors[ammo][3]+'.');save();status();paint()
  }
  function path(){
   // Compute one continuous ray. Preview and actual flight use these same intersections.
@@ -1400,7 +1383,7 @@ window.orbs9=host=>{
    lines.push({x,y,dx,dy,length,start:distance})
    x+=dx*length;y+=dy*length;distance+=length
    if(!end){dx=-dx;continue}
-   const spaces=(hit?near(hit):Array.from({length:11-parity},(_,j)=>point(0,j))).filter(p=>!at(p.row,p.col))
+   const spaces=(hit?near(hit):Array.from({length:11},(_,j)=>point(0,j))).filter(p=>!at(p.row,p.col))
    const dist=p=>(x-p.x)**2+(y-p.y)**2
    spaces.sort((a,b)=>dist(a)-dist(b))
    return {lines,space:spaces[0],distance}
@@ -1427,39 +1410,47 @@ window.orbs9=host=>{
    const pick=adj(p).sort((a,b)=>matching(b).size-matching(a).size)[0]
    p.color=pick?.color??activeColors().find(x=>x<5)??0
   }
-  let gone=ammo===6?[...board.values()].filter(o=>Math.hypot(o.x-p.x,o.y-p.y)<=4*R+1):[...matching(p)]
+  let gone=ammo===6?[...board.values()].filter(o=>Math.hypot(o.x-p.x,o.y-p.y)<=2*R+1):[...matching(p)]
   if(gone.length<3&&ammo!==6)gone=[]
+  const thawed=ammo===6?[]:gone.filter(a=>a.frozen)
+  if(thawed.length)gone=gone.filter(a=>!a.frozen)
+  for(const a of thawed){a.frozen=false;spark(a,false)}
   gone.forEach(a=>{board.delete(key(a.row,a.col));spark(a,false)})
   const kept=attached(),drop=board.size-kept.size
   for(const [k,a] of board)if(!kept.has(a)){spark(a,true);board.delete(k)}
   const total=gone.length+drop
   if(total){
-   chain++
-   const add=(gone.length*10+drop*20)*Math.min(chain,5)
+   if(ammo<5)chain++
+   const add=(gone.length*10+drop*20)*Math.max(1,Math.min(chain,5))
    score+=add
-   if(score>best){best=score;put('best',best)}
+   if(score>best){best=score;put(slot('best'),best)}
    let msg='+'+add+' очков'+(drop?' · Упало '+drop:'')+(chain>1?' · Серия ×'+Math.min(chain,5):'')
-   if(chain%3===0){queue.push(6);msg+=' · Комета!'}
-   charge+=total
-   while(charge>=12){queue.push(5);charge-=12;msg+=' · Призма!'}
+   if(thawed.length)msg+=' · Лёд −'+thawed.length
+   if(ammo<5){
+    if(chain%streakGoal===0){queue.push(6);msg+=' · Комета!'}
+    charge+=gone.length
+    if(charge>=threshold){queue.push(5);charge%=threshold;msg+=' · Призма!'}
+   }
    tell(msg)
   }else{
-   chain=0;left--
-   if(!left){advance();left=maxMiss;tell('Новый ряд! Ищи опору, которая держит целую группу.')}
-   else tell('Промахов до нового ряда · '+left+'')
+   chain=0
+   if(p.y+R>=limit){
+    // Never block the launcher. Bounce just the missed shot, even on a full board.
+    board.delete(key(p.row,p.col));spark(p,true);queue.push(6)
+    tell('Кью поймал шарик! Комета освободит место.')
+   }else tell('Попробуй попасть в группу от стены.')
   }
-  if(board.size===0){
-   state='win';unlocked=Math.max(unlocked,Math.min(stages.length-1,level+1));put('open',unlocked);put('stage',Math.min(stages.length-1,level+1))
-  }else if([...board.values()].some(a=>a.y+R>=limit))state='lost'
+  if(!board.size)state='win'
   if(queue.length){ammo=queue.shift();next=fresh(next)}
   else{ammo=fresh(next);next=roll()}
-  status()
+  save();status()
  }
  function stone(i,x,y,r=R){c.drawImage(sprites[i],x-r*1.056,y-r*1.056,r*2.112,r*2.112)}
  function drawPath(trace,focus){
   if(!trace)return
   for(const line of trace.lines){
-   for(let d=(12-line.start%12)%12;d<line.length;d+=12){
+   if(expert&&line.start>0)break
+   for(let d=(12-line.start%12)%12;d<line.length&&(!expert||d<126);d+=12){
     const alpha=.46+.36*Math.cos((d+line.start)*.04-now*4)
     c.globalAlpha=focus?.95:Math.max(.4,alpha)
     circle(c,line.x+d*line.dx,line.y+d*line.dy,focus?2.45:1.75,colors[ammo][0])
@@ -1467,7 +1458,7 @@ window.orbs9=host=>{
   }
   c.globalAlpha=1
   const dest=trace.space
-  if(dest){
+  if(dest&&!expert){
    circle(c,dest.x,dest.y,16,colors[ammo][1]+'55')
    c.strokeStyle=colors[ammo][0];c.lineWidth=1.5;c.setLineDash([3,3]);c.stroke();c.setLineDash([])
   }
@@ -1486,8 +1477,17 @@ window.orbs9=host=>{
   }
   c.restore()
   c.fillStyle='#110b20d9';c.fillRect(0,limit,W,H-limit)
-  c.beginPath();c.moveTo(0,limit);c.lineTo(W,limit);c.strokeStyle='#ff4d9977';c.lineWidth=1.8;c.setLineDash([7,5]);c.stroke();c.setLineDash([])
-  for(const a of board.values())stone(a.color,a.x,a.y)
+  c.beginPath();c.moveTo(0,limit);c.lineTo(W,limit);c.strokeStyle='#d2a4ff55';c.lineWidth=1.8;c.setLineDash([7,5]);c.stroke();c.setLineDash([])
+  for(const a of board.values()){
+   stone(a.color,a.x,a.y)
+   if(!a.frozen)continue
+   c.save();c.translate(a.x,a.y)
+   c.strokeStyle='#c9f8ff';c.lineWidth=2.1;c.fillStyle='#98e6ff35';c.beginPath()
+   for(let j=0;j<6;j++)c.lineTo(17*Math.sin(j*Math.PI/3),17*Math.cos(j*Math.PI/3))
+   c.closePath();c.fill();c.stroke()
+   c.lineWidth=1.65;c.beginPath();c.moveTo(-14,-8);c.lineTo(-8,-5);c.lineTo(-9,2);c.moveTo(14,7);c.lineTo(8,5);c.lineTo(7,11);c.stroke()
+   c.restore()
+  }
   for(const p of items){
    c.globalAlpha=Math.min(1,p.life*4)
    if(p.drop)stone(p.color,p.x,p.y,Math.min(R,5+28*p.life))
@@ -1506,6 +1506,10 @@ window.orbs9=host=>{
   if(!ball)stone(ammo,W/2,launch,22)
   stone(next,329,484,17)
   c.fillStyle='#dccdea';c.textAlign='center';c.font='bold 12px Arial';c.fillText('ДАЛЬШЕ',329,518)
+  c.fillStyle='#e7d2fc'
+  c.font='bold 20px Arial'
+  c.fillText('∞',W/2,535)
+  c.font='bold 11px Arial'
   c.fillStyle='#ffb6df';c.fillText(chain?'СЕРИЯ ×'+Math.min(5,chain):'КЬЮ',65,528)
  }
  function tick(t){
@@ -1561,15 +1565,19 @@ window.orbs9=host=>{
   e.preventDefault()
  })
  op('wide').onclick=expand;op('pause').onclick=togglePause;op('swap').onclick=swap
- op('restart').onclick=()=>begin(level);q('[data-fire]').onclick=shoot
- q('[data-continue]').onclick=()=>{if(state==='pause')togglePause();else begin(state==='win'?(level+1)%stages.length:level)}
- for(let i=0;i<stages.length;i++){
-  const b=document.createElement('button');b.value=i;b.textContent=i+1;b.title=stages[i];b.onclick=()=>{if(level!==i)begin(i)}
-  q('.stageSelect').append(b)
+ op('restart').onclick=()=>{
+  if(state==='win'||!shots)return begin()
+  state='confirm';drag=null;status();paint()
  }
+ q('[data-fire]').onclick=shoot
+ q('[data-continue]').onclick=()=>{
+  if(state==='win')begin()
+  else{state='aim';status();paint();schedule()}
+ }
+ q('[data-reset]').onclick=begin
  const watch=new IntersectionObserver(([it])=>{visible=it.isIntersecting;schedule()})
  watch.observe(canvas);on(document,'visibilitychange',schedule)
- begin(Math.min(unlocked,level))
+ difficulty(num('difficulty')===1)
  return ()=>{stop.abort();watch.disconnect();cancelAnimationFrame(raf)}
 }
 })()

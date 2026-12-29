@@ -46,16 +46,12 @@
 .a9 .best strong{color:#fff;font-size:17px}
 .a9 .a9quest{font:14px/1.4 Arial,sans-serif;color:var(--sub9);gap:10px}
 .a9 .a9quest strong{color:#f3ceff;font:700 15px/1.4 var(--mono9);white-space:nowrap;letter-spacing:-.03em}
-.a9.has-prize .a9quest,.a9.has-prize .a9quest strong{color:var(--acc)}
 .a9 [data-streak]{display:flex;gap:2px;font:18px/1 Arial,sans-serif}
 .a9 .a9actions .a9btn{min-width:42px;width:42px;min-height:42px;padding:0;border-color:transparent;border-radius:8px;position:relative}
 .a9 .a9actions .a9btn:not(:disabled):hover{background:#ffffff0c;border-color:var(--line9)}
 .a9 .a9actions .a9btn:disabled{opacity:.38}
 .a9 .a9actions [data-pause] span{position:absolute;width:1px;height:1px;overflow:hidden;white-space:nowrap;clip-path:inset(50%)}
 .a9 .a9actions [data-pause] svg{stroke-width:3px;width:21px;height:21px}
-.a9 .a9progress{height:2px;display:flex;gap:4px}
-.a9 .a9progress i{background:var(--line9);flex:1}
-.a9 .a9progress i.done{background:var(--acc)}
 .a9 .a9screen{
  height:clamp(299px,min(35vw,100svh - 486px),510px);cursor:pointer;touch-action:none;position:relative;overflow:hidden;
  isolation:isolate;outline-offset:-3px;user-select:none;-webkit-tap-highlight-color:transparent;-webkit-user-select:none
@@ -84,11 +80,6 @@
 .a9 .a9guide summary:after{content:'+';color:var(--acc);font:700 22px/1 var(--mono9)}
 .a9 .a9guide[open] summary:after{content:'−'}
 .a9 .a9guide summary:hover{color:var(--acc)}
-.a9 .a9guide [data-level]{margin-left:auto;color:var(--sub9);font:13px/1.4 var(--mono9);letter-spacing:.04em}
-.a9 .a9step{border-top:1px solid var(--line9);padding:12px 0;display:grid;grid-template-columns:1fr auto;gap:5px 12px}
-.a9 .a9step b{font:600 15px/1.4 Arial,sans-serif}
-.a9 .a9step p{grid-column:1/-1}
-.a9 .a9step.current b{color:var(--acc)}
 .a9 .a9guide>p.a9desc{margin:0 0 14px}
 body:has(.a9wide),body:has(dialog.a9scene[open]){overflow:hidden}
 .a9wide .a9game{
@@ -145,7 +136,6 @@ body:has(.a9wide),body:has(dialog.a9scene[open]){overflow:hidden}
  .a9 .a9tip{font-size:13px;line-height:1.4}
  .a9 .a9guide{padding-inline:6px}
  .a9 .a9guide summary{font-size:14px;gap:8px}
- .a9 .a9guide [data-level]{letter-spacing:0;font-size:12px}
  .a9 .a9overlay em{font-size:14px}
 }
 @media(max-width:432px){
@@ -155,12 +145,10 @@ body:has(.a9wide),body:has(dialog.a9scene[open]){overflow:hidden}
  .a9 .a9combo{gap:4px}
  .a9 [data-streak]{font-size:14px;gap:1px}
  .a9 .a9actions .a9btn{width:37px;min-width:37px}
- .a9 .a9guide [data-level]{font-size:11px}
  .a9 .a9guide summary{gap:6px;font-size:13px}
 }
 @media(max-width:360px){
  .a9 .a9metric{display:grid;gap:0}
- .a9 .a9guide [data-level]{display:none}
  .a9 .a9choices .a9btn{gap:5px;padding-inline:6px;font-size:11.5px}
  .a9 .a9choices .a9btn svg{width:16px;height:16px}
  .a9 .a9bar{display:grid;gap:10px}
@@ -253,7 +241,6 @@ dialog.a9scene[open]{display:grid;grid-template-columns:1fr auto;height:fit-cont
 .a9 .a9difficulty .a9btn[aria-pressed=true]:disabled{opacity:1}
 .a9 [data-rule]{color:var(--sub9);font-size:14px;line-height:1.35}
 .a9[data-difficulty=expert] .a9route .a9label,.a9 .a9guide [data-expert]{color:#9fe2ff}
-.a9 .a9guide [data-map]{margin-bottom:14px}
 .a9 .a9overlay span{white-space:normal}
 .a9 .a9screen{height:clamp(282px,min(35vw,100svh - 535px),510px)}
 @media(max-width:980px){
@@ -325,9 +312,6 @@ dialog.a9scene[open]{display:grid;grid-template-columns:1fr auto;height:fit-cont
 .orbBonus p,.starManual details p{font-size:15px;line-height:1.45;margin:3px 0}
 .starManual summary{font-weight:bold;cursor:pointer;padding:14px 0;border-top:1px solid #432853}
 .starManual details p{margin-bottom:12px}
-.stageSelect{display:grid;grid-template-columns:repeat(9,1fr);gap:4px;margin-top:10px}
-.stageSelect button{padding:0;min-height:36px;border-radius:8px}
-.stageSelect button[aria-pressed=true]{background:#642750;border-color:#ff8ad5}
 body:has(.starWide){overflow:hidden}
 .starsGame.starWide{position:fixed;inset:0;z-index:140;background:radial-gradient(ellipse at top,#2b1244,#080510 80%);padding:0;display:grid;grid-template-columns:100%;place-content:center;border:0;border-radius:0;overflow:auto}
 .starWide .starManual{display:none}
@@ -357,7 +341,6 @@ body:has(.starWide){overflow:hidden}
  .inside:has(.starsGame)>.pageTitle :is(.kicker,p){display:none}
  .inside:has(.starsGame)>.pageTitle h1{font-size:clamp(22px,6.6vw,30px);margin-top:0}
  .inside:has(.starsGame)>.pageTitle{margin-bottom:6px}
- .stageSelect button{min-height:42px}
  .starsGame:not(.starWide) .starTable{width:min(100%,max(274px,(100svh - 344px)*.73))}
  .orbBar [data-fire],.orbBar button{min-height:44px}
 }
@@ -374,3 +357,20 @@ body:has(.starWide){overflow:hidden}
 .starsGame.starWide{height:100dvh;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
 .starWide .starTable{max-width:100%}
 @media(orientation:portrait){.starWide .starTable{width:min(96vw,(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 168px)*.73)}}
+.orbitSwitch{display:flex;gap:4px;padding:4px;border:1px solid #614272;border-radius:14px;background:#100b1f;margin-bottom:5px}
+.orbitSwitch button{flex:1;background:transparent;color:#d4bedf;border-color:transparent;gap:6px;min-height:38px;line-height:1}
+.orbitSwitch [aria-pressed=true]{color:#15081e;background:#d9b8ff}
+.orbitSwitch [data-orbit="1"][aria-pressed=true]{background:#ff77c7}
+.orbitSwitch [data-orbit="1"][aria-pressed=false] span{color:#ff87cb}
+.starExpert .orbBoard{box-shadow:0 0 0 1px #ff82c783,0 6px 26px #05020960;background:radial-gradient(ellipse at 38% -20%,#641e70,transparent 65%),linear-gradient(155deg,#170827 30%,#251443 60%,#2f0d2f)}
+.starWide .orbitSwitch{display:none}
+.orbFrost{display:flex;align-items:start;gap:14px;margin:12px 0 20px}
+.orbFrost span{flex:none;color:#b8f5ff;font-size:26px;line-height:38px;text-align:center;width:38px;height:38px;background:#264a68;clip-path:polygon(50% 0,95% 25%,95% 75%,50% 100%,5% 75%,5% 25%)}
+.orbFrost p{font-size:15px;line-height:1.45;margin:0}
+@media(max-width:720px){.starsGame:not(.starWide) .starTable{width:min(100%,max(272px,(100svh - 386px)*.73))}.orbitSwitch button{min-height:38px;font-size:14px}}
+.starsGame [hidden]{display:none!important}
+.orbCard [data-reset]{display:block;margin:10px auto 0;background:#29162f;color:#ffd9ef;border-color:#a571bf}
+.orbHUD>div{min-width:0}
+.orbHUD strong{font-variant-numeric:tabular-nums}
+.orbHUD>div:first-child,.orbHUD>div:nth-child(2){flex:1.3}
+@media(max-width:365px){.orbHUD>div{overflow-wrap:anywhere}.orbHUD strong{font-size:11px}}

@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0e0914">
+<title>Обновление · DR9</title>
+<style>
+*{box-sizing:border-box}body{margin:0;display:grid;place-items:center;min-height:100vh;min-height:100svh;background:radial-gradient(ellipse at 60% 0,#390f44,transparent 70%),#0a0710;color:white;font:16px/1.6 Arial,sans-serif}
+main{width:min(440px,100% - 32px);padding:30px;border-radius:20px;border:1px solid #6b3e76;background:linear-gradient(130deg,#231231,#110c19)}
+b{color:#ff64be;font:900 28px/1 Arial;letter-spacing:-.04em}h1{font-size:clamp(23px,6vw,32px);line-height:1.2;letter-spacing:-.04em}
+p{color:#d8c9e6}button,a{display:inline-block;font:700 15px/1.4 Arial;padding:12px 16px;border:0;border-radius:10px;background:#ff80cb;color:#100717;cursor:pointer;text-decoration:none}
+a{background:transparent;color:#dac0ee}small{display:block;color:#b29bc9;padding-top:16px}[hidden]{display:none}
+</style>
+</head>
+<body>
+<main><b>DR9 ✧</b><h1 id="title">Обновляем Роделию</h1>
+<p id="status" role="status">Загружаем статьи и игры. Закладки и рекорды сохранятся в этом браузере.</p>
+<button hidden id="retry">Повторить</button><a id="open" href="./">Открыть сайт →</a>
+<small>Оставь вкладку открытой до перехода на сайт.</small></main>
+<script>
+const sw=navigator.serviceWorker,openLink=document.getElementById('open'),retry=document.getElementById('retry')
+const topLine=document.getElementById('title'),info=document.getElementById('status')
+const route=location.hash==='#games/stars'?'#games/stars':''
+const destination=new URL('./'+route,location.href).href
+openLink.href=destination
+retry.onclick=()=>location.reload()
+function failed(){
+ topLine.textContent='Обновление приостановлено'
+ info.textContent='Проверь подключение к интернету и попробуй снова. Сохранённые данные останутся в браузере.'
+ retry.hidden=false
+}
+async function fresh(){
+ if(!sw||!window.isSecureContext){location.replace(destination);return}
+ // This URL is deliberately outside older offline manifests.
+ const text=await (await fetch('./files.js?update='+Date.now(),{cache:'no-store'})).text()
+ const edition=text.match(/self\.edition="([a-f0-9]+)"/)?.[1]
+ if(!edition)throw Error('Missing edition')
+ const check=()=>sw.controller?.postMessage('DR9_CHECK')
+ sw.addEventListener('message',e=>{
+  if(e.source===sw.controller&&e.data?.dr9==='active'&&e.data.edition===edition)location.replace(destination)
+ })
+ sw.addEventListener('controllerchange',check)
+ const reg=await sw.register('./offline.js',{updateViaCache:'none'})
+ check()
+ if(!reg.installing)await reg.update()
+ if(reg.waiting)reg.waiting.postMessage('DR9_CHECK')
+ check()
+}
+setTimeout(failed,35000)
+fresh().catch(failed)
+</script>
+</body></html>

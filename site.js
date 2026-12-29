@@ -1519,19 +1519,56 @@ if('scrollRestoration'in history)history.scrollRestoration='manual'
 render()
 if(location.protocol==='file:'||window.embedded9)$('#cacheState').textContent='Локальная версия'
 else if(!personal&&'serviceWorker'in navigator&&window.isSecureContext&&(location.hostname.endsWith('.github.io')||location.hostname==='localhost')){
- const label=$('#cacheState')
- const hadCache=!!navigator.serviceWorker.controller
- if(hadCache)navigator.serviceWorker.addEventListener('controllerchange',()=>{
-  const refresh=document.createElement('button')
-  refresh.className='plain';refresh.textContent='Обновить сайт'
-  refresh.onclick=()=>location.reload()
-  label.replaceChildren('Доступна новая версия · ',refresh)
- },{once:true})
- label.textContent='Сохраняем для чтения без сети…'
- const fallback=()=>{label.textContent='Для чтения без сети скачай ZIP проекта'}
- navigator.serviceWorker.register('./offline.js',{updateViaCache:'none'}).then(reg=>{
-  if(reg.installing)reg.installing.addEventListener('statechange',e=>{if(e.target.state==='redundant'&&!reg.active)fallback()})
-  return navigator.serviceWorker.ready
- }).then(()=>{label.textContent='Доступно без сети'}).catch(fallback)
+ const label=$('#cacheState'),sw=navigator.serviceWorker
+ let updating=false,started=false
+ function action(text,callback){
+  const btn=document.createElement('button');btn.className='plain';btn.textContent=text;btn.onclick=callback
+  return btn
+ }
+ function retry(){
+  if(!updating)label.replaceChildren('Статьи доступны без сети. ',action('Дозагрузить медиа',sync))
+ }
+ function sync(){
+  if(!sw.controller||updating)return
+  label.textContent='Проверяем офлайн-копию…'
+  sw.controller.postMessage('DR9_SYNC')
+ }
+ function notice(){
+  if(updating)return
+  updating=true
+  const reload=()=>location.reload()
+  label.replaceChildren('Доступна новая версия · ',action('Обновить сайт',reload))
+  const banner=document.createElement('aside')
+  banner.id='editionReady';banner.setAttribute('role','status')
+  const later=action('Позже',()=>banner.remove())
+  banner.append('Есть обновление DR9',action('Обновить сайт',reload),later)
+  document.body.append(banner)
+ }
+ sw.addEventListener('message',e=>{
+  if(updating||e.source!==sw.controller)return
+  if(e.data?.dr9==='saved')label.textContent='Доступно без сети'
+  if(e.data?.dr9==='saving')label.textContent='Статьи доступны без сети · Сохраняем медиа…'
+  if(e.data?.dr9==='partial')retry()
+ })
+ started=!!sw.controller
+ sw.addEventListener('controllerchange',()=>{
+  if(started)notice()
+  else{started=true;sync()}
+ })
+ label.textContent='Проверяем обновления…'
+ sw.register('./offline.js',{updateViaCache:'none'}).then(reg=>{
+  if(sw.controller)sync()
+  else if(reg.installing)reg.installing.addEventListener('statechange',e=>{
+   if(e.target.state==='redundant'&&!reg.active)label.textContent='Для чтения без сети скачай ZIP проекта'
+  })
+  let last=Date.now()
+  const check=()=>{
+   if(!navigator.onLine||document.hidden||updating)return
+   if(Date.now()-last>60000){last=Date.now();reg.update().catch(()=>{})}
+   sync()
+  }
+  addEventListener('online',check);addEventListener('pageshow',e=>{if(e.persisted)check()})
+  document.addEventListener('visibilitychange',check)
+ }).catch(()=>{if(!updating)label.textContent='Для чтения без сети скачай ZIP проекта'})
 }
 })()
