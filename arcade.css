@@ -374,3 +374,120 @@ body:has(.starWide){overflow:hidden}
 .orbHUD strong{font-variant-numeric:tabular-nums}
 .orbHUD>div:first-child,.orbHUD>div:nth-child(2){flex:1.3}
 @media(max-width:365px){.orbHUD>div{overflow-wrap:anywhere}.orbHUD strong{font-size:11px}}
+
+/* Keep the playfield visible above the fold on small screens. */
+.a9 .a9choices button:disabled{opacity:.76;cursor:default}
+.a9 .a9choices button[aria-pressed=true]:disabled{opacity:1}
+.a9 .a9choices button:focus-visible{outline-offset:1px}
+.a9 .a9overlay [data-card]{pointer-events:auto;background:#291432;border:1px solid #d783c4;min-height:40px;font-size:14px}
+.a9 .a9screen:focus:not(:focus-visible){outline:0}
+.a9 .a9overlay{gap:9px}
+.a9 .a9overlay em{max-width:560px}
+.a9 .a9overlay span{font-size:clamp(12px,2.1vw,16px)}
+.a9 .a9tip{flex:1}
+.a9 button[data-play]{white-space:nowrap}
+.a9 .a9guide summary:after{margin-left:auto}
+.starsGame [data-card]{background:#321740;color:#fff4fb;border:1px solid #de8bd7;margin:8px auto 0}
+.starsGame .orbCard>div{max-width:100%}
+.starsGame .orbCard strong{display:block}
+.starsGame .orbCard p{line-height:1.35}
+.starsGame .orbCard .kyuPixel{margin-bottom:10px}
+.orbitSwitch button{font-weight:bold}
+.a9 .a9hud,.orbHUD{font-variant-numeric:tabular-nums}
+.a9 [data-streak]{min-width:3ch}
+.a9 .a9bar .a9tip{line-height:1.35}
+.a9 .a9hud{flex-shrink:0}
+@media(min-width:981px){
+ .inside:has(>#game){padding-top:27px}
+ .inside:has(>#game)>.pageTitle{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;gap:22px}
+ .inside:has(>#game)>.pageTitle .kicker{display:none}
+ .inside:has(>#game)>.pageTitle h1{font-size:clamp(30px,2.7vw,42px);margin:0;white-space:nowrap}
+ .inside:has(>#game)>.pageTitle p{margin:0;text-align:right;font-size:15px;max-width:540px}
+ .arcModes{margin-bottom:14px}
+ .a9:not(.a9wide) .a9screen{height:clamp(270px,min(36vw,100svh - 494px),508px)}
+ .a9 .a9hud{padding-block:5px}
+ .a9 .a9bar{padding-block:10px}
+ .a9 .a9hero,.a9 .a9difficulty{margin-bottom:10px}
+}
+@media(max-width:980px){
+ .inside:has(>#game)>.pageTitle :is(.kicker,p){display:none}
+ .inside:has(>#game)>.pageTitle h1{margin-top:0;font-size:clamp(22px,6.6vw,32px)}
+ .inside:has(>#game)>.pageTitle{margin-bottom:8px}
+ .inside:has(>#game){padding-top:15px}
+ .a9 .a9difficulty{min-height:42px}
+ .a9 .a9hud{gap:6px;padding:4px 8px 4px 12px}
+ .a9 .a9tip{font-size:13px}
+}
+@media(max-width:700px){
+ .a9 .a9difficulty{margin-bottom:9px}
+ .a9 .a9difficulty [role=group]{flex:1}
+ .a9 .a9difficulty .a9btn{flex:1;min-height:36px;font-size:14px}
+ .a9 [data-rule]{display:none}
+ .a9 .a9choices .a9btn{min-height:42px;padding-block:6px}
+ .a9 .a9choices{gap:6px}
+ .a9 .a9hero{margin-bottom:9px}
+ .a9 .a9hud{grid-template-columns:auto auto 1fr auto;gap:2px 6px}
+ .a9 .a9hud .a9route{display:none}
+ .a9 .a9combo{justify-self:end}
+ .a9 .a9hud .a9quest{display:none}
+ .a9 .a9metric{display:grid;gap:0;min-width:56px}
+ .a9 .a9metric strong,.a9 .a9metric.best strong{font-size:15px;letter-spacing:-.05em}
+ .a9 .a9actions .a9btn{min-width:40px;width:40px}
+ .a9 .a9bar{padding:10px 9px;min-height:74px;display:flex;gap:9px}
+ .a9 .a9bar .a9hot{min-width:98px;width:auto;min-height:50px;padding:9px;font-size:14px}
+ .a9 .a9bar .a9tip{font-size:13px}
+ .a9:not(.a9wide) .a9screen{height:clamp(202px,min(100svh - 458px,90vw),418px)}
+ .a9 .a9overlay{gap:8px;padding:10px}
+ .a9 .a9overlay b{font-size:19px}
+ .a9 .a9overlay em{line-height:1.33;font-size:13px}
+ .a9 .a9overlay [data-card]{min-height:38px;padding:8px 16px}
+ .a9 .a9game .a9screen:focus{outline:none}
+ .a9 .a9game .a9screen:focus-visible{outline:2px solid #ff98dc}
+}
+@media(max-width:380px){
+ .a9 .a9bar .a9tip{font-size:12px}
+ .a9 .a9bar .a9hot{min-width:84px;font-size:13px}
+ .a9 .a9hud .a9actions .a9btn{min-width:36px;width:36px}
+ .a9 .a9metric{min-width:48px}
+ .a9 .a9hero .a9choices .a9btn{font-size:11.5px}
+}
+@media(max-width:700px) and (max-height:680px){
+ .inside:has(>#game){padding-top:7px}
+ .inside:has(>#game)>.pageTitle{display:none}
+ .arcModes{margin-bottom:7px}
+ .arcModes a{padding-block:4px}
+ .a9 .a9hero{margin-bottom:6px}
+ .a9 .a9difficulty{margin-bottom:6px}
+ .a9 .a9bar{min-height:56px;padding-block:6px}
+ .a9 .a9bar .a9hot{min-height:42px}
+ .a9:not(.a9wide) .a9screen{height:clamp(199px,100svh - 382px,258px)}
+}
+@media(max-height:500px) and (orientation:landscape){
+ .a9wide .a9game .a9bar{display:none}
+ .a9wide .a9game .a9overlay{gap:7px;padding:6px}
+ .a9wide .a9game .a9overlay em{font-size:13px}
+ .starWide .orbCard .kyuPixel{display:none}
+ .starWide .orbCard strong{font-size:15px}
+ .starWide .orbCard p{font-size:12px;margin:6px auto}
+ .starWide .orbCard button{font-size:12px;min-height:34px;padding-inline:8px}
+}
+@media(max-height:360px) and (orientation:landscape){
+ .a9wide .a9game .a9overlay b{font-size:18px}
+ .a9wide .a9game .a9overlay span{font-size:13px}
+}
+
+.a9 .a9screen canvas:focus{outline:none}
+.a9 .a9screen canvas:focus-visible{outline:2px solid #ffc8ed;outline-offset:-2px}
+
+.a9 .a9screen canvas:focus{outline:none}
+.a9 .a9screen canvas:focus-visible{outline:2px solid #ff98dc;outline-offset:-2px}
+.a9 .a9overlay span{white-space:normal;text-wrap:balance}
+.starsGame .orbCard p{white-space:pre-line;text-wrap:balance}
+@media(max-width:700px){
+ .a9 .a9bar .a9tip{min-height:4.05em;display:flex;align-items:center}
+ .a9 .a9bar .a9hot{min-width:106px}
+}
+@media(max-width:380px){
+ .a9 .a9bar .a9hot{padding-inline:6px;min-width:94px}
+ .a9 .a9overlay{gap:6px}
+}
