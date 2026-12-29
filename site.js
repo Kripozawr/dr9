@@ -80,16 +80,16 @@ function fieldGuide(){
 }
 function teamPage(){
  const crew=[
-  ['Франциска','Владелица и глава','team-franciska.jpg',
+  ['Франциска','Владелица и глава','crew-1.webp',
    'Руководит проектом и отвечает за участников. Если вопрос между кланами требует её решения, Жанеля передаст его Франциске.',
    '<a class="more" href="#post/77">О проекте →</a>'],
-  ['Шарлин','Глава и маскот клана','team-sharlin.jpg',
+  ['Шарлин','Глава и маскот клана','crew-2.webp',
    'Шарлин (@Akrate) рассказывает о Роделии, занимается рекламой и следит за тем, как участники общаются друг с другом.',
    '<a class="more" href="#read/9">Правила клана →</a>'],
-  ['Веспера','Оформление DR9','art-73-2.jpg',
+  ['Веспера','Оформление DR9','crew-3.webp',
    'Спасибо Веспере за обложки статей, аватарку и иллюстрации для Роделии. Загляни в её канал, чтобы увидеть больше работ.',
    out('https://t.me/superxiixii2','Канал Весперы','more')],
-  ['Жанеля','Секретарь клана','art-73-5.jpg',
+  ['Жанеля','Секретарь клана','crew-4.webp',
    'К ней можно обратиться по вопросам союзов, совместных мероприятий и конфликтов между кланами. Вопросы об участниках решают главы.',
    '<a class="more" href="#unions/contact">Союзы и контакты →</a>']
  ]
@@ -151,14 +151,14 @@ const echoes=window.DR9Archive.echoes||[]
 function listenForEcho(){
  const button=$('[data-echo]')
  if(!button)return
- let strikes=0,then=0
+ let strikes=0,timer
  button.onclick=()=>{
-  const now=performance.now()
-  if(now-then>1600)strikes=0
-  then=now
+  clearTimeout(timer)
+  button.dataset.pulses=++strikes
+  timer=setTimeout(()=>{strikes=0;delete button.dataset.pulses},2400)
   if(!matchMedia('(prefers-reduced-motion: reduce)').matches)
    button.animate([{color:'#94eeff',textShadow:'0 0 16px #b278ff'},{color:'inherit',textShadow:'none'}],{duration:620})
-  if(++strikes===3){
+  if(strikes===3){
    strikes=0
    const item=echoes.find(x=>x.id===+button.dataset.echo)
    if(item)location.hash='echo/'+item.route
@@ -220,10 +220,10 @@ function titlebar(title,link,text){
  return `<div class="cluster sectionTitle"><h2>${title}</h2>${link?`<a class="more" href="#${link}">${text} &nbsp; →</a>`:''}</div>`
 }
 const featureItems=[
- ['read/0','История мира','Лор','rift'],
- ['read/5','Мания и организации','Сеттинг','city'],
- ['ranks','Карта повышений','Ранги','rank'],
- ['read/9','Условия и правила','Регламент','rules']
+ ['read/0',0,'История мира','Лор'],
+ ['read/5',5,'Мания и организации','Сеттинг'],
+ ['ranks',12,'Карта повышений','Ранги'],
+ ['read/9',9,'Условия и правила','Регламент']
 ]
 function motif(k){
  const ring=(x,y,n,w,h,r,step)=>Array.from({length:n},(_,i)=>`<ellipse cx="${x}" cy="${y}" rx="${w+i*step}" ry="${h+i*step*.55}" transform="rotate(${r} ${x} ${y})" opacity="${1-i*.064}" />`).join('')
@@ -237,7 +237,11 @@ function motif(k){
  return `<svg class="motif" viewBox="0 0 190 150" fill="none" stroke="currentColor" stroke-width="1.1" aria-hidden="true">${art[k]||art.rift}</svg>`
 }
 function highlights(){
- return `<div class="features">${featureItems.map(([link,sub,title,art],i)=>`<a href="#${link}" class="feature f-${art}">${motif(art)}<div class="cluster"><span class="kicker">0${i+1} &nbsp; /</span>${arrow}</div><div><h3>${title}</h3><span>${sub}</span></div></a>`).join('')}</div>`
+ return `<div class="features">${featureItems.map(([link,id,sub,title])=>
+  `<a href="#${link}" class="feature">
+   <div class="bookArt" aria-hidden="true">${volumeArt(book(id))}</div>
+   <div class="featureText"><h3>${title}</h3><span>${sub}</span><b aria-hidden="true">→</b></div></a>`
+ ).join('')}</div>`
 }
 function coverNews(items){
  return `<div class="dispatch">${items.map(n=>`<a href="#post/${n.id}">${n.images[0]?`<img loading="lazy" src="${asset(n.images[0])}" alt="">`:`<div class="noPhoto">${motif(n.id===75?'rules':'city')}</div>`}<div class="newsText"><span class="kicker">${shortDate(n.date)} ${n.id===103?' · Ивент':''}</span><h3>${esc(n.title)} &nbsp; →</h3></div></a>`).join('')}</div>`
@@ -310,7 +314,7 @@ function ranks(org,code){
  guestRanks.mount($('#tree'),org,code)
 }
 function games(){
- main.innerHTML=`<div class="wrap inside">${page('Аркада','Игры с Кью','Выбери маршрут и собирай звёзды. Три звезды подряд дадут Кью защитный щит.')}<div id="game"></div>
+ main.innerHTML=`<div class="wrap inside">${page('Аркада','Игры с Кью','Выбери один из четырёх маршрутов. Освой двойной прыжок, пролетай между скалами и побей свой рекорд в режиме «Эксперт».')}<div id="game"></div>
  <div class="row ctas"><button class="btn" data-hunt>Где прячется Кью?</button><a class="btn" href="#post/84">Знакомство с Кью →</a><a class="btn" href="#art/4">Кью глазами участников →</a></div>${callout()}</div>`
  arcade9.mount($('#game'))
 }
@@ -824,14 +828,18 @@ function tocText(t){
 function voicePanel(b,steps){
  if(!b.narration)return ''
  const n=b.narration
- return `<button id="listenStrip" aria-controls="voiceDock" aria-expanded="false">
-  <span class="listenIcon">${glyph('phones')}</span><span class="listenWords"><b>Слушать статью</b><small>Синтез речи · ${clock(n.duration)}</small></span>
+ const voices=n.male?`<div class="voices" role="group" aria-label="Голос озвучки">
+   <button data-narrator="female" aria-pressed="false">Женский</button>
+   <button data-narrator="male" aria-pressed="false">Мужской</button>
+  </div>`:''
+ return `<div class="voicePanel"><button id="listenStrip" aria-controls="voiceDock" aria-expanded="false">
+  <span class="listenIcon">${glyph('phones')}</span><span class="listenWords"><b>Слушать статью</b><small></small></span>
   <span aria-hidden="true" class="listenWave">${[10,18,8,15,28,21,36,23,12,19,8,24,16,30,22,10,7,17,26,15,8,14,7].map((h,i)=>`<i style="height:${h}px;animation-delay:-${(i*.21)%1.3}s"></i>`).join('')}</span>
-  <span class="listenToggle"></span></button>
+  <span class="listenToggle"></span></button>${voices}</div>
   <section id="voiceDock" aria-label="Озвучка статьи" hidden>
    <div class="voiceTop"><select id="voiceChapter" aria-label="Слушать с главы"><option value="-1">Начало статьи</option>${steps.map(x=>`<option value="${x.i}">${esc(x.label)}</option>`).join('')}</select>
-    <button id="voiceHere" title="Показать абзац" aria-label="Показать озвучиваемый абзац"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14"/></svg></button>
-    <select id="voiceRate" aria-label="Скорость озвучки">${[.75,1,1.25,1.5,1.75,2].map(r=>`<option value="${r}">${(''+r).replace('.',',')}×</option>`).join('')}</select>
+    <button id="voiceHere" aria-pressed="true" aria-controls="paper"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14"/></svg><span>По тексту</span></button>
+    <select id="voiceRate" aria-label="Скорость озвучки">${[.75,.85,.9,.95,1,1.05,1.1,1.25,1.5,1.75,2].map(r=>`<option value="${r}">${(''+r).replace('.',',')}×</option>`).join('')}</select>
     <button id="voiceClose" title="Закрыть плеер" aria-label="Закрыть плеер">${glyph('close')}</button>
    </div>
    <div class="voiceBottom"><div class="voiceKeys">
@@ -840,31 +848,215 @@ function voicePanel(b,steps){
     <button id="voiceNext" title="На 10 секунд вперёд" aria-label="На 10 секунд вперёд">${glyph('forward')}</button>
    </div>
    <div class="voiceLine"><input id="voiceSeek" type="range" min="0" max="${n.duration}" value="0" step=".1" aria-label="Позиция в статье">
-    <div><time id="voiceTime"></time><time>${clock(n.duration)}</time></div>
-   </div></div>
+    <div><time id="voiceTime"></time><time id="voiceDuration"></time></div>
+   </div>
+   <button id="voiceFold" aria-expanded="true" aria-label="Свернуть плеер" title="Свернуть плеер"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" aria-hidden="true"><path d="m5 9 7 7 7-7"/></svg></button>
+   <button id="voiceReturn" hidden>К диктору ↑</button>
+   </div>
+   <div class="voiceOptions">${voices}
+    <div class="voiceVolume"><button id="voiceMute"></button>
+    <input id="voiceGain" type="range" min="0" max="100" step="1" aria-label="Громкость озвучки">
+    <output for="voiceGain" id="voiceLevel"></output></div>
+   </div>
   </section>`
 }
 function setupReader(b,steps,at){
- const {marks,duration,src}=b.narration, memory='listened.'+b.id
+ const n=b.narration, memory='narration.'+b.id
+ let narrator=n.male&&get('narrator','female')==='male'?'male':'female'
+ const recording=who=>who==='male'&&n.male?n.male:n
+ let {marks,duration,src}=recording(narrator)
+ // Voices have independent pacing. Share the logical location, not the elapsed seconds.
+ function position(track,time){
+  const list=track.marks
+  let i=0
+  while(i+1<list.length&&list[i+1][1]<=time)i++
+  const [block,start]=list[i],end=list[i+1]?.[1]??track.duration
+  const point={block,fraction:Math.min(1,Math.max(0,(time-start)/(end-start)))}
+  const cues=track.fragments?.[block]
+  if(cues){
+   let j=0
+   while(j+1<cues.length&&cues[j+1][1]<=time-start)j++
+   const from=start+cues[j][1],to=cues[j+1]?start+cues[j+1][1]:end
+   point.offset=cues[j][0]
+   point.within=Math.min(1,Math.max(0,(time-from)/(to-from)))
+  }
+  return point
+ }
+ function seconds({block,fraction,offset,within}){
+  let i=marks.findIndex(([k])=>k>=block)
+  if(i<0)i=marks.length-1
+  const [key,start]=marks[i],end=marks[i+1]?.[1]??duration
+  const cues=recording(narrator).fragments?.[block]
+  if(cues&&Number.isFinite(within)){
+   const j=cues.findIndex(([pos])=>pos===offset)
+   if(j>=0){
+    const from=start+cues[j][1],to=cues[j+1]?start+cues[j+1][1]:end
+    return Math.min(duration-.05,from+within*(to-from))
+   }
+  }
+  return Math.min(duration-.05,start+(block===key?fraction:0)*(end-start))
+ }
  const dock=$('#voiceDock'),strip=$('#listenStrip'),quick=$('#listenQuick'),rate=$('#voiceRate'),chapter=$('#voiceChapter'),seek=$('#voiceSeek'),play=$('#voiceToggle')
  const media=new Audio(),life=new AbortController(),signal=life.signal
- const savedRate=get('voiceRate',1)
- rate.value=String(savedRate)
- if(!rate.value)rate.value='1'
- let last=Math.min(duration,Math.max(0,+get(memory,0)||0)),part=-1,glow=null,pending=null,active=false
+ const gain=$('#voiceGain'),mute=$('#voiceMute'),level=$('#voiceLevel')
+ let volume=Math.min(100,Math.max(1,+get('narratorGain',80)||80)),muted=get('narratorMute',false)===true
+ let audioContext=null,amp=null
+ const previous=get(memory,null)
+ const saved=previous&&Number.isFinite(previous.block)&&Number.isFinite(previous.fraction)
+  ?previous:position(n.previous||n,+get('listened.'+b.id,0)||0)
+ let last=seconds(saved),part=-1,glow=null,pending=null,active=false
+ function controls(){
+  for(const btn of $$('[data-narrator]'))btn.setAttribute('aria-pressed',String(btn.dataset.narrator===narrator))
+  seek.max=duration
+  $('#voiceDuration').textContent=clock(duration)
+  strip.querySelector('small').textContent='Озвучка · '+clock(duration)
+  rate.value=String(get('voiceRate.'+narrator,get('voiceRate',narrator==='male'?0.9:1)))
+  if(!rate.value)rate.value='1'
+  media.defaultPlaybackRate=media.playbackRate=+rate.value
+ }
+ function mix(){
+  const value=muted?0:volume
+  gain.value=value
+  level.value=value+'%'
+  gain.setAttribute('aria-valuetext',level.value)
+  gain.style.setProperty('--pos',level.value)
+  mediaLabel(mute,muted?'off':'on',muted?'Включить звук озвучки':'Выключить звук озвучки')
+  media.muted=muted
+  if(amp)amp.gain.setTargetAtTime(value/100,audioContext.currentTime,.015)
+  else try{media.volume=volume/100}catch{}
+ }
+ function enableGain(){
+  // iOS may expose a read-only element volume. Use a gain node after the first gesture.
+  const NativeContext=window.AudioContext||window.webkitAudioContext
+  if(!audioContext&&NativeContext&&Math.abs(media.volume-volume/100)>.001&&
+     (location.protocol!=='file:'||window.embedded9)){
+   try{
+    audioContext=new NativeContext()
+    amp=audioContext.createGain()
+    audioContext.createMediaElementSource(media).connect(amp).connect(audioContext.destination)
+    amp.gain.value=muted?0:volume/100
+   }catch{audioContext?.close();audioContext=amp=null}
+  }
+  if(audioContext&&audioContext.state!=='running')audioContext.resume().catch(()=>{})
+ }
+ function changeVolume(value){
+  muted=value===0
+  if(!muted)volume=value
+  store('narratorGain',volume);store('narratorMute',muted)
+  mix()
+  if(!media.paused)enableGain()
+ }
+ gain.oninput=()=>changeVolume(+gain.value)
+ mute.onclick=()=>changeVolume(muted?volume:0)
+ const save=()=>store(memory,position(recording(narrator),last))
  const stamp=i=>marks.find(([k])=>k>=i)?.[1]??marks[marks.length-1][1]
  function remember(force=true){
   if(media.readyState===0||pending!==null)return
   const old=last
   last=media.ended?0:media.currentTime
-  if(force||Math.floor(last)!==Math.floor(old))store(memory,last)
+  if(force||Math.floor(last)!==Math.floor(old))save()
  }
- const highlight=()=>{
-  const el=active&&part>=0?$('#part'+part):null
-  if(el===glow)return
-  glow?.classList.remove('voiced')
-  glow=el;glow?.classList.add('voiced')
+ const here=$('#voiceHere'),backToVoice=$('#voiceReturn')
+ const reduced=matchMedia('(prefers-reduced-motion: reduce)')
+ let following=true,phrase=null,focusRange=null,scrollUntil=0,finished=false
+ function setFollow(on){
+  following=on
+  here.setAttribute('aria-pressed',String(on))
+  here.title=on?'Отключить прокрутку за диктором':'Вернуться к тексту и следовать за диктором'
+  here.setAttribute('aria-label',here.title)
+  here.querySelector('span').textContent=on?'По тексту':'К диктору'
+  backToVoice.hidden=on
  }
+ function manual(e){
+  if(dock.hidden||!following||dock.contains(e.target))return
+  setFollow(false)
+ }
+ window.addEventListener('wheel',e=>{if(e.deltaY&&!e.ctrlKey)manual(e)},{passive:true,signal})
+ window.addEventListener('touchmove',manual,{passive:true,signal})
+ window.addEventListener('pointerdown',e=>{
+  if(e.clientX>=document.documentElement.clientWidth||e.button===1)manual(e)
+ },{signal})
+ window.addEventListener('keydown',e=>{
+  if(['PageUp','PageDown','Home','End','ArrowDown','ArrowUp',' '].includes(e.key)&&
+    !e.target.closest('button,input,select,summary'))manual(e)
+ },{signal})
+ $('#searchPage').addEventListener('click',manual,{signal})
+ $('.chapters summary').addEventListener('click',e=>{if(innerWidth<900)manual(e)},{signal})
+ setFollow(true)
+ // Highlight ranges keep the original text nodes intact for search and copying.
+ function clearPhrase(){
+  window.CSS?.highlights?.delete('dr9-voice')
+  focusRange=null
+ }
+ function markPhrase(start,end){
+  clearPhrase()
+  if(!glow||!window.CSS?.highlights||!window.Highlight||glow.textContent!==b.blocks[part]?.text)return
+  const tree=document.createTreeWalker(glow,NodeFilter.SHOW_TEXT)
+  const range=new Range()
+  let offset=0
+  while(tree.nextNode()){
+   const node=tree.currentNode
+   if(start>=offset&&start<offset+node.length)range.setStart(node,start-offset)
+   if(end<=offset+node.length){
+    range.setEnd(node,end-offset)
+    if(!range.collapsed){
+     focusRange=range
+     CSS.highlights.set('dr9-voice',new Highlight(range))
+    }
+    return
+   }
+   offset+=node.length
+  }
+ }
+ function followText(fraction,force){
+  if(!following||!glow||(!active&&!force)||document.hidden||$('dialog[open]'))return
+  if(!force&&performance.now()<scrollUntil)return
+  const tools=$('.readTools')
+  const top=(getComputedStyle(tools).position!=='sticky'?$('.top').getBoundingClientRect().bottom:
+    Math.max(tools.getBoundingClientRect().bottom,innerWidth<900?$('.chapters summary').getBoundingClientRect().bottom:0))+12
+  const bottom=dock.getBoundingClientRect().top-15,space=bottom-top
+  if(space<24)return
+  const box=(focusRange||glow).getBoundingClientRect()
+  // Follow even a paragraph taller than the free space on a landscape phone.
+  const height=Math.min(box.height,space)
+  const y=box.top+Math.max(0,box.height-height)*Math.min(1,Math.max(0,(fraction-.1)/.8))
+  const offset=y-top
+  const tall=box.height>space
+  if(tall?Math.abs(offset)<Math.min(36,space*.24):offset>=-1&&y+height<=bottom+1)return
+  const delta=offset-(space-height)*.28
+  const smooth=!force&&!reduced.matches&&Math.abs(delta)<innerHeight
+  scrollUntil=performance.now()+(smooth?550:0)
+  window.scrollBy({top:delta,behavior:smooth?'smooth':'instant'})
+ }
+ function highlight(force=false){
+  const el=dock.hidden||media.ended||finished?null:part<0?$('#paper h1'):$('#part'+part)
+  if(el!==glow){
+   glow?.classList.remove('voiced');glow?.removeAttribute('aria-current')
+   glow=el;glow?.classList.add('voiced');glow?.setAttribute('aria-current','true')
+   phrase=null;clearPhrase()
+  }
+  if(!glow)return
+  const time=pending??(media.readyState?media.currentTime:last)
+  const idx=marks.findIndex(([i])=>i===part)
+  if(idx<0)return
+  const start=marks[idx][1],elapsed=time-start
+  const cues=recording(narrator).fragments?.[part]
+  let j=0
+  while(cues&&j+1<cues.length&&cues[j+1][1]<=elapsed)j++
+  if(cues&&(phrase!==cues[j]||force)){
+   phrase=cues[j]
+   markPhrase(phrase[0],cues[j+1]?.[0]??glow.textContent.length)
+  }
+  const from=cues?.[j]?.[1]??0,to=cues?.[j+1]?.[1]??((marks[idx+1]?.[1]??duration)-start)
+  followText((elapsed-from)/Math.max(.01,to-from),force)
+ }
+ function resumeFollow(){
+  if(!$('#findInside').hidden)$('#hitEnd').click()
+  if(innerWidth<900)$('.chapters details').open=false
+  setFollow(true);highlight(true)
+ }
+ here.onclick=()=>{if(following)setFollow(false);else resumeFollow()}
+ backToVoice.onclick=resumeFollow
  function draw(){
   const time=pending??(media.readyState?media.currentTime:last)
   part=marks.findLast?.(([,t])=>t<=time+.02)?.[0]??marks.filter(([,t])=>t<=time+.02).pop()?.[0]??-1
@@ -887,14 +1079,22 @@ function setupReader(b,steps,at){
   for(const btn of [strip,quick])btn.setAttribute('aria-expanded',String(!dock.hidden))
  }
  function move(time){
+  finished=false
   last=Math.max(0,Math.min(time,duration-.05))
   pending=last
   if(media.readyState){media.currentTime=pending;pending=null}
-  store(memory,last);draw()
+  save();draw()
+  if(!dock.hidden&&following)highlight(true)
   if(media.paused)reflectVoice()
  }
  function open(time){
-  if(!media.src||media.error){media.src=asset(src);media.preload='auto'}
+  if(finished){finished=false;setFollow(true)}
+  if(!media.src||media.error){media.preload='auto';media.src=asset(src)}
+  mix();enableGain()
+  if(dock.hidden){
+   setFollow($('#findInside').hidden)
+   if(innerWidth<900)$('.chapters details').open=false
+  }
   dock.hidden=false
   if(time!==undefined)move(time)
   else if(!media.readyState)move(last)
@@ -902,35 +1102,67 @@ function setupReader(b,steps,at){
   media.play().catch(e=>{if(!signal.aborted&&e.name==='NotAllowedError')toast('Нажми на воспроизведение ещё раз.')})
   reflectVoice()
  }
+ function changeVoice(next){
+  if(next===narrator)return
+  const playing=!media.paused
+  remember()
+  const point=position(recording(narrator),last)
+  media.pause()
+  narrator=next
+  store('narrator',next)
+  const nextTrack=recording(narrator)
+  marks=nextTrack.marks;duration=nextTrack.duration;src=nextTrack.src
+  last=seconds(point)
+  pending=last
+  controls()
+  // Keep the audio node and speaker volume, and load only when requested.
+  media.removeAttribute('src');media.load()
+  if(playing)open(last)
+  else if(!dock.hidden){media.preload='metadata';media.src=asset(src)}
+  save();draw();reflectVoice()
+ }
+ for(const btn of $$('[data-narrator]'))btn.onclick=()=>changeVoice(btn.dataset.narrator)
  const toggle=time=>{if(media.paused)open(time);else media.pause()}
  strip.onclick=()=>toggle()
  quick.onclick=()=>toggle(dock.hidden&&(reading?.at>0||Number(at)>0)?stamp(reading?.at||Number(at)):undefined)
  play.onclick=()=>toggle()
  $('#voiceNext').onclick=()=>move(+seek.value+10)
  $('#voiceBack').onclick=()=>move(+seek.value-10)
- $('#voiceHere').onclick=()=>jump(part)
+ const fold=$('#voiceFold')
+ fold.onclick=()=>{
+  const mini=dock.classList.toggle('compact')
+  fold.setAttribute('aria-expanded',String(!mini))
+  fold.title=mini?'Развернуть плеер':'Свернуть плеер'
+  fold.setAttribute('aria-label',fold.title)
+  highlight(true)
+ }
  $('#voiceClose').onclick=()=>{
   media.pause();remember();dock.hidden=true;reflectVoice();quick.focus({preventScroll:true})
  }
  seek.oninput=()=>move(+seek.value)
- rate.onchange=()=>{media.defaultPlaybackRate=media.playbackRate=+rate.value;store('voiceRate',+rate.value)}
+ rate.onchange=()=>{media.defaultPlaybackRate=media.playbackRate=+rate.value;store('voiceRate.'+narrator,+rate.value)}
  chapter.onchange=()=>{
   const pos=+chapter.value
-  move(stamp(pos));jump(pos)
+  move(stamp(pos));resumeFollow()
  }
- media.onloadedmetadata=()=>{if(pending!==null){media.currentTime=pending;pending=null}draw()}
+ media.onloadedmetadata=()=>{
+  media.playbackRate=+rate.value
+  if(pending!==null){media.currentTime=pending;pending=null}
+  draw()
+ }
  media.ontimeupdate=()=>{remember(false);draw()}
  media.onplay=()=>{if(!media.paused)silenceOthers(media);reflectVoice()}
  media.onpause=()=>{remember();reflectVoice()}
- media.onended=()=>{last=0;store(memory,0);media.currentTime=0;reflectVoice();draw()}
+ media.onended=()=>{finished=true;last=0;save();media.currentTime=0;reflectVoice();draw()}
  media.onerror=()=>{dock.hidden=true;reflectVoice();toast('Запись недоступна. Проверь, загрузилась ли офлайн-копия сайта.')}
  window.addEventListener('pagehide',remember,{signal})
- draw();reflectVoice()
- return {media,pause:()=>media.pause(),seekBlock:i=>{if(!dock.hidden)move(stamp(i))},destroy(){
-  remember();life.abort();media.onpause=media.onplay=media.onended=media.ontimeupdate=media.onerror=media.onloadedmetadata=null
-  media.pause();media.removeAttribute('src');media.load()
+ controls();mix();draw();reflectVoice()
+ return {media,pause:()=>media.pause(),seekBlock:i=>{if(!dock.hidden){move(stamp(i));resumeFollow()}},destroy(){
+  remember();clearPhrase();life.abort();media.onpause=media.onplay=media.onended=media.ontimeupdate=media.onerror=media.onloadedmetadata=null
+  media.pause();media.removeAttribute('src');media.load();audioContext?.close()
  }}
 }
+
 
 function readingTools(b,at,id){
  return `<div class="readTools"><a class="back" href="#books">← &nbsp; Статьи</a><div class="row">${b.narration?'<button id="listenQuick" aria-controls="voiceDock"></button>':''}<button id="searchPage" aria-label="Найти в статье" title="Найти в статье" aria-controls="findInside" aria-expanded="false">${icon('lens')}</button>${b.route?'':bookmark(b)}<button id="less" aria-label="Уменьшить шрифт">А−</button><button id="more" aria-label="Увеличить шрифт">А+</button></div>
@@ -1003,6 +1235,7 @@ function article(b,at,id){
    ${hint?`<p class="hint">${hint}</p>`:''}
 
    <section class="prose">${text}</section>
+   ${b.narration?.male?`<p class="voiceCredit">Озвучено для DR9 с помощью ${out('https://github.com/snakers4/silero-models','Silero TTS v5_6_ru','inline')}. Голоса Baya и Eugene, модель Silero Team · ${out('https://creativecommons.org/licenses/by-nc-sa/4.0/','CC BY-NC-SA 4.0','inline')}.</p>`:''}
    ${[60,9,2].includes(b.id)?`<div class="writeUs"><h3>Написать о вступлении</h3>${inboxes()}</div>`:''}
    ${b.route?`<footer class="storyCredit">${out(b.source,'Текст · '+esc(b.author),'inline')}<p>${b.id===92?'Иллюстрации для сайта DR9 созданы с помощью ИИ по мотивам оригинальных работ. Герб и карта взяты из статьи.':'Иллюстрации из оригинальной публикации.'}</p><a class="more" href="#books">Вернуться к статьям →</a></footer>`:`<div class="readNext"><div class="kicker">Дальше</div><a href="#read/${nextBook.id}">${esc(nextBook.title)} →</a></div>`}
    ${networks()}
@@ -1058,7 +1291,8 @@ function progress(){
  const article=$('#paper'),prose=$('.prose'),top=article.getBoundingClientRect().top
  $('.readMeter').style.width=Math.min(100,Math.max(0,(innerHeight-top)/Math.max(1,article.offsetHeight)*100))+'%'
  const edge=$('.chapters summary').getBoundingClientRect().bottom
- const ceiling=innerWidth<900?edge+34:$('.readTools').getBoundingClientRect().bottom+36
+ const ceiling=getComputedStyle($('.readTools')).position!=='sticky'?$('.top').getBoundingClientRect().bottom+36:
+  innerWidth<900?edge+34:$('.readTools').getBoundingClientRect().bottom+36
  const blocks=prose.querySelectorAll('[id^=part]')
  let l=0,r=blocks.length-1,at=0
  while(l<=r){

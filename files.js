@@ -1,4 +1,4 @@
-self.edition="752db10a5734";
+self.edition="f6418a79813f";
 self.paths=[
   "index.html",
   "style.css",
@@ -161,6 +161,10 @@ self.paths=[
   "assets/book-91.mp3",
   "assets/book-92.mp3",
   "assets/clan.jpg",
+  "assets/crew-1.webp",
+  "assets/crew-2.webp",
+  "assets/crew-3.webp",
+  "assets/crew-4.webp",
   "assets/desrod9-068-01.webp",
   "assets/desrod9-071-01.webp",
   "assets/desrod9-084-01.webp",
@@ -214,5 +218,20 @@ self.paths=[
   "assets/septa.jpg",
   "assets/team-franciska.jpg",
   "assets/team-sharlin.jpg",
+  "assets/voice-0.mp3",
+  "assets/voice-1.mp3",
+  "assets/voice-11.mp3",
+  "assets/voice-12.mp3",
+  "assets/voice-2.mp3",
+  "assets/voice-3.mp3",
+  "assets/voice-4.mp3",
+  "assets/voice-5.mp3",
+  "assets/voice-6.mp3",
+  "assets/voice-60.mp3",
+  "assets/voice-7.mp3",
+  "assets/voice-8.mp3",
+  "assets/voice-9.mp3",
+  "assets/voice-91.mp3",
+  "assets/voice-92.mp3",
   "assets/vow.png"
 ];

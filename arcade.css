@@ -245,3 +245,45 @@ dialog.a9scene[open]{display:grid;grid-template-columns:1fr auto;height:fit-cont
  .a9scene .a9name{font-size:14px}
  .a9scene .a9desc{grid-column:2;grid-row:2;padding:3px 10px;font-size:13px;min-height:3.3em}
 }
+
+/* Сложность и правила. Переключатель меняет только активную таблицу рекордов. */
+.a9 .a9difficulty,.a9 .a9difficulty [role=group]{display:flex;align-items:center}
+.a9 .a9difficulty{justify-content:flex-start;gap:14px;margin:0 0 14px;min-height:44px}
+.a9 .a9difficulty [role=group]{border:1px solid var(--line9);background:var(--pane9);border-radius:10px;padding:3px;gap:4px;flex:none}
+.a9 .a9difficulty .a9btn{font-size:14px;min-height:38px;padding:8px 18px;border:1px solid transparent;color:#cbb6df}
+.a9 .a9difficulty .a9btn[aria-pressed=true]{color:#ffbfe7;background:#411436;border-color:#bc4f93}
+.a9 .a9difficulty [data-difficulty=expert]:before{content:'✦';font-size:17px;line-height:1;color:#92e6ff}
+.a9 .a9difficulty [data-difficulty=expert][aria-pressed=true]{background:#102e47;color:#a8e7ff;border-color:#679dcc}
+.a9 .a9difficulty .a9btn:enabled:hover{border-color:var(--acc)}
+.a9 .a9difficulty .a9btn[aria-pressed=true]:disabled{opacity:1}
+.a9 [data-rule]{color:var(--sub9);font-size:14px;line-height:1.35}
+.a9[data-difficulty=expert] .a9route .a9label,.a9 .a9guide [data-expert]{color:#9fe2ff}
+.a9 .a9guide [data-map]{margin-bottom:14px}
+.a9 .a9overlay span{white-space:normal}
+.a9 .a9screen{height:clamp(282px,min(35vw,100svh - 535px),510px)}
+@media(max-width:980px){
+ .a9 .a9screen{height:clamp(285px,43vw,399px)}
+}
+@media(max-width:700px){
+ .a9 .a9screen{height:clamp(219px,min(44svh,100svh - 584px),95vw)}
+ .a9 .a9difficulty{gap:10px;margin-bottom:12px}
+ .a9 .a9difficulty [role=group]{gap:3px}
+ .a9 .a9difficulty .a9btn{padding-inline:10px;gap:5px;font-size:13px}
+ .a9 [data-rule]{font-size:12px}
+ .a9 .a9actions .a9btn{min-width:40px;width:40px}
+}
+@media(max-width:430px){
+ .a9 .a9metric{gap:4px}
+ .a9 .a9hud{gap:5px 7px;padding-left:9px;padding-right:6px}
+ .a9 .a9combo{gap:2px}
+ .a9 [data-shield] svg{width:17px}
+ .a9 .a9difficulty .a9btn{padding-inline:7px;gap:3px}
+ .a9 .a9route{margin-right:0}
+}
+@media(max-width:374px){
+ .a9 .a9metric{display:grid;gap:0}
+ .a9 .a9difficulty{gap:7px}
+}
+@media(max-height:500px) and (orientation:landscape){
+ .a9wide .a9metric{display:flex;gap:6px}
+}

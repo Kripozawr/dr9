@@ -11,30 +11,42 @@ const sectors={
  ['Вход в парк','Нажми у розовой стрелки, чтобы перепрыгнуть шипы. Лови звёзды над ними.'],
  ['Розарий','Зажми прыжок над широкой клумбой. Отпусти, чтобы быстрее опуститься.'],
  ['Фонари','Под высоким шипом лети без прыжка. Над низким ищи звезду.'],
- ['Живые изгороди','Шипы растут и опускаются. Смотри на высоту звезды над ними.'],
- ['Полночь','Клумбы и висячие шипы сменяют друг друга. Отпускай прыжок перед низким проходом.']
+ ['Живые изгороди','У высоких кристаллов две стрелки. Прыгни у розовой и повтори прыжок в воздухе у голубой.'],
+ ['Полночь','Две стрелки — двойной прыжок. Отпускай прыжок перед висячим шипом.']
  ],
  fly:[
  ['Первый просвет','Каждое нажатие даёт взмах. Лети сквозь разломы и лови звёзды в центре.'],
  ['Плавучие скалы','Скалы движутся. Следи за звездой в просвете, чтобы выбрать высоту.'],
  ['Ветер','Стрелки показывают ветер. В потоке вверх взмахивай реже, в нисходящем чаще.'],
- ['Створки','Края разломов сближаются. Держись в центре, пока створки не разошлись.'],
- ['По ту сторону','За подвижными скалами снова появится ветер. Следи за стрелками.']
+ ['Развилка','У красного шипа два пути. За звёздой — через узкий, в обход — через широкий.'],
+ ['По ту сторону','Следи за ветром. Перед развилкой реши, стоит ли лететь за звездой.']
  ],
  orbit:[
- ['Тень луны','Нажми для разворота. К концу отсчёта окажись у звезды или на светлой дуге.'],
+ ['Тень луны','Красный крестик сулит столкновение. Нажми, чтобы развернуться. Голубое кольцо означает безопасный путь.'],
  ['Два полюса','На кольце две опасные зоны. Выбирай ближайшую звезду.'],
  ['Дрейф','Звезда и шипы скользят по кругу. Подлетай к звезде с той стороны, куда она движется.'],
- ['Лунная дорожка','Шипы движутся вместе со звёздами. Разворачивайся раньше, если летишь навстречу.'],
- ['Парад звёзд','Встречай волну на любой звезде. Если не успеваешь, оставайся между шипами.']
+ ['Лунная дорожка','У двойной волны два удара. После первого смотри, куда сместится звезда.'],
+ ['Парад звёзд','Кольцо на орбите показывает, где Кью встретит удар без разворота. Целься в звезду.']
  ],
  shift:[
  ['Первые нити','Нажми, чтобы сменить нить. Лови звёзды и уклоняйся от шипов.'],
  ['Парные узлы','Шипы встречаются парами. Перелетай на соседнюю нить сразу после первой звезды.'],
  ['Рябь','Нити идут волнами. Кью повторяет их движение. Нажимай только для смены нити.'],
- ['Переплетение','Шипы меняют нить. Звезда всегда показывает безопасный путь.'],
- ['Клубок','Смотри на две звезды вперёд. Иногда можно собрать сразу две без перелёта.']
+ ['Переплетение','Если звезда между нитями, смени нить, когда голубая метка поравняется с Кью.'],
+ ['Клубок','Следи за сериями из трёх звёзд. На голубой метке начинай перелёт через середину.']
  ]
+}
+const challenge={
+ jump:'Двойной прыжок с начала игры. Розовая стрелка — взлёт, голубая — ещё один прыжок.',
+ fly:'Скалы ближе и проходы уже. На развилке выбери, брать звезду или лететь в обход.',
+ orbit:'Поймай момент для разворота, чтобы кольцо стало голубым. На двойной волне будет два удара подряд.',
+ shift:'Чаще встречаются пары и тройки. У звезды между нитями нажми, когда метка дойдёт до Кью.'
+}
+const specialTips={
+ jump:'Прыгни у розовой стрелки. Над широкой клумбой удерживай кнопку до конца ряда шипов. У высокого кристалла отпусти кнопку и нажми ещё раз у голубой стрелки. После приземления двойной прыжок снова доступен.',
+ fly:'Один взмах поднимает Кью, затем он сам снижается. Следи за направлением ветра и движением скал. На развилке красный шип делит проход надвое. За обход по голубым искрам тоже дают очко, но серия звёзд прервётся.',
+ orbit:'Кольцо показывает, где окажется Кью на исходе времени. Голубой контур означает безопасную посадку, красный крестик предупреждает об ударе. Звезда отмечает середину безопасной дуги. Если видишь «1 / 2», сразу после удара начнётся короткий отсчёт до второго.',
+ shift:'Выбирай нить с белой звездой. Если на обеих нитях по шипу, Кью должен быть в полёте. Нажми, когда голубая метка подлетит к Кью. В этот момент смена нити станет медленнее.'
 }
 const goals={
  jump:['Зажги фонари в парке','Укрась аллею звёздами','Зажги весь сад'],
@@ -68,11 +80,11 @@ const icons={
  shift:'M2 7Q6 1 12 7T22 7M2 17Q6 11 12 17T22 17M16 2V6M14 4H18'
 }
 const symbol=d=>'<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.55" aria-hidden="true"><path d="'+d+'"/></svg>'
-const starBest={jump:0,fly:0,orbit:0,shift:0}
-const best9={jump:0,fly:0,orbit:0,shift:0}
+const starBest={},best9={}
 const key=id=>'dr9.kyu.v1.'+id
 let durable=true
 function readBest(id){
+ starBest[id]??=0;best9[id]??=0
  try{
   const total=Number(localStorage.getItem(key(id)+'.stars'))
   if(Number.isSafeInteger(total)&&total>=0)starBest[id]=Math.max(total,starBest[id])
@@ -91,9 +103,20 @@ let quit=null,exitScene=null
 function destroy(){quit?.();quit=null;exitScene?.();exitScene=null}
 function mount(container){
  destroy()
- for(const id of Object.keys(routes))readBest(id)
+ let expert=false
+ const profile=(id=kind)=>expert?id+'.expert':id
+ const cost=()=>expert?4:3
+ const pressure=n=>clamp((n-20)/35,0,1)
+ for(const id of Object.keys(routes)){readBest(id);readBest(id+'.expert')}
  container.innerHTML=`
  <section class="a9">
+  <div class="a9difficulty">
+   <div role="group" aria-label="Сложность игры">
+    <button type="button" class="a9btn" data-difficulty="normal" aria-pressed="true">Обычный</button>
+    <button type="button" class="a9btn" data-difficulty="expert" aria-pressed="false">Эксперт</button>
+   </div>
+   <span data-rule aria-live="polite"></span>
+  </div>
   <div class="a9hero">
    <div class="a9choices" role="group" aria-label="Маршруты Кью"></div>
   </div>
@@ -125,12 +148,14 @@ function mount(container){
     <div class="a9bar"><p class="a9tip" aria-live="polite"></p><button class="a9btn a9hot" type="button" data-play>Играть</button></div>
    </div>
    <p class="a9notice" role="status"></p>
-   <details class="a9panel a9guide"><summary>Уровни и подсказки <span data-level></span></summary>
+   <details class="a9panel a9guide"><summary>Как играть <span data-level></span></summary>
+    <p class="a9desc" data-how></p>
+    <p class="a9desc" data-expert></p>
     <div data-map></div>
-    <p class="a9desc">Каждые пять очков открывают новый уровень. На пятом можно лететь до любого рекорда.</p>
-    <p class="a9desc">Проведи Кью точно через белую звезду. Три звезды подряд дают щит на одно столкновение. У Кью может быть только один щит.</p>
+    <p class="a9desc">Пройденное препятствие или удар волны дают одно очко. Каждые пять очков открывают уровень. После 20 очков темп растёт до 55, а дальше можно лететь без конца.</p>
+    <p class="a9desc">В обычном режиме три звезды подряд дают щит, в режиме «Эксперт» нужны четыре. Щит спасает от одного столкновения. Второй про запас собрать нельзя.</p>
     <p class="a9desc">У каждой игры есть своя цель. Собери нужное число звёзд за один полёт. В следующем полёте тебя ждёт новая цель. <span data-history></span></p>
-    <p class="a9desc">Касайся игрового поля или нажимай пробел. Клавиша P ставит полёт на паузу.</p>
+    <p class="a9desc">Коснись поля или нажми пробел либо ↑. Клавиша P ставит полёт на паузу и возобновляет его. Для смены режима во время полёта сначала нажми паузу.</p>
     <p class="a9desc" data-local></p>
    </details>
  </section>`
@@ -139,7 +164,7 @@ function mount(container){
  const overlay=q('.a9overlay')
  const H=370,ground=H-41,rest=ground-36,wide=q('[data-wide]'),progress=q('.a9progress')
  const radius=14
- let phase=0,flap=0,shield=false,blink=0,flair='',flash=0,finishNote='',startBest=0,sector=-1,gate=0,pace=0
+ let airJump=false,phase=0,flap=0,shield=false,blink=0,flair='',flash=0,finishNote='',startBest=0,sector=-1,gate=0,pace=0
  const isWide=()=>root.classList.contains('a9wide')
  let w=700,x=105,y,v,kind='jump',fly=false,raf=0,mode='idle',was=0,clock=0,score=0,obstacles=[],distance=0,holding=false,dust=[],layers=[],sky
  let buffered=0,alive=true,nextGap=0,endedAt=0,livePage=true
@@ -158,25 +183,25 @@ function mount(container){
  let stars=0,streak=0,runGoal=3,completed=false,bestStreak=0,spark=0
  function newGoal(){
   stars=streak=bestStreak=spark=0;completed=false
-  const best=starBest[kind]||0
+  const best=starBest[profile()]||0
   runGoal=best<3?3:best<7?7:best<12?12:best+1
   goalName.textContent=runGoal>12?'Побей свой рекорд звёзд':goals[kind][[3,7,12].indexOf(runGoal)]
-  q('[data-history]').textContent=best?'Рекорд звёзд за полёт — '+best+' ✦.':'Собери '+runGoal+' звезды за один полёт.'
+  q('[data-history]').textContent=best?'Рекорд звёзд за полёт — '+best+' ✦.':'Первая цель — три звезды.'
   refreshGoal()
  }
  function refreshGoal(){
   goalBadge.textContent=stars+(completed?' ✓':' / '+runGoal)
   goalDots.setAttribute('aria-label','Звёзд подряд — '+streak)
   root.classList.toggle('has-prize',completed)
-  ;[...goalDots.children].forEach((el,i)=>el.classList.toggle('lit',shield||i<streak%3))
+  ;[...goalDots.children].forEach((el,i)=>el.classList.toggle('lit',shield||i<streak%cost()))
  }
  function point(perfect,px,py){
-  score++;saveBest(kind,score)
+  score++;saveBest(profile(),score)
   if(perfect){
    stars++;streak++;bestStreak=Math.max(streak,bestStreak);spark=.72
-   if(stars>starBest[kind]){
-    starBest[kind]=stars
-    try{localStorage.setItem(key(kind)+'.stars',String(stars))}catch{durable=false}
+   if(stars>starBest[profile()]){
+    starBest[profile()]=stars
+    try{localStorage.setItem(key(profile())+'.stars',String(stars))}catch{durable=false}
    }
    if(!reduced){
     for(let i=0;i<14;i++){
@@ -184,7 +209,7 @@ function mount(container){
      dust.push({x:px,y:py,vx:Math.cos(a)*u,vy:Math.sin(a)*u,life:.56,col:i%2?'#ff3bac':'#fff4ff'})
     }
    }
-   const newShield=streak%3===0&&!shield
+   const newShield=streak%cost()===0&&!shield
    if(newShield){shield=true;showShield();announce('✦ × '+streak+'   Щит получен')}
    else if(streak>1){announce('Идеально  ✦ × '+streak);flash=.7}
    else{announce('Звезда  +1');flash=.5}
@@ -199,14 +224,14 @@ function mount(container){
  function records(){
   let open=0
   for(const [id,{b,result,name}] of Object.entries(items)){
-   const n=best9[id]
+   const n=best9[profile(id)]
    result.textContent=n||''
    b.title=name+' · Рекорд '+n
    b.setAttribute('aria-label',b.title)
    open+=sectorOf(n)+1
   }
   q('[data-level]').textContent='Открыто '+open+' / 20'
-  q('[data-local]').textContent=durable?'Рекорды сохраняются отдельно для каждого маршрута в этом браузере.':'Браузер запретил сохранение. Рекорды останутся до обновления страницы.'
+  q('[data-local]').textContent=durable?'Рекорды сохраняются отдельно для каждого маршрута и режима в этом браузере.':'Браузер запретил сохранение. Рекорды останутся до обновления страницы.'
  }
  function showShield(){
   const badge=q('[data-shield]')
@@ -214,7 +239,7 @@ function mount(container){
   badge.setAttribute('role','img')
   badge.innerHTML=symbol('M12 2L20 5V11Q20 18 12 22Q4 18 4 11V5ZM12 7V16M8 11H16')
   badge.setAttribute('aria-label',shield?'Щит активен':'Щита нет')
-  badge.title=shield?'Защищает от одного столкновения':'Собери три звезды подряд'
+  badge.title=shield?'Защищает от одного столкновения':expert?'Собери четыре звезды подряд':'Собери три звезды подряд'
  }
  function announce(text){flair=text;flash=1.15}
  function route(){
@@ -222,22 +247,49 @@ function mount(container){
   sector=index
   const [name,tip]=sectors[kind][sector]
   if(newZone){
-   q('[data-sector]').textContent='Ур. '+printNumber(sector+1)
+   q('[data-sector]').textContent=(expert?'★ ':'')+'Ур. '+printNumber(sector+1)
    q('[data-street]').textContent=name
-   q('.a9tip').textContent=tip
+   q('.a9tip').textContent=expert&&index===0?challenge[kind]:tip
    root.querySelectorAll('.a9step').forEach((el,i)=>el.classList.toggle('current',i===sector))
    if(mode==='run'&&score&&!(stars===runGoal&&flash>1.3)){announce('Уровень '+(sector+1)+' · '+name);flash=1.1}
   }
   ;[...progress.children].forEach((el,i)=>el.classList.toggle('done',i<score%5||sector===4))
   q('[data-score]').textContent=String(score)
-  q('[data-best]').textContent=String(best9[kind])
+  q('[data-best]').textContent=String(best9[profile()])
+ }
+ function pauseHint(){
+  if(kind==='orbit'){
+   const safe=impact(theta+direction*ring.omega*roundTime-ring.angle)>=ring.half+.06
+   return safe?'Кью на безопасной траектории. До удара можно не менять направление.':'Сейчас Кью летит к шипу. Нажми на поле в полёте для разворота.'
+  }
+  if(kind==='shift'){
+   const next=tracks.find(t=>!t.passed)
+   if(next?.middle)return 'Следующая звезда между нитями. Нажми у голубой метки.'
+   return next?.side===1?'Следующая звезда на верхней нити.':'Следующая звезда на нижней нити.'
+  }
+  const o=obstacles.find(o=>!o.passed)
+  if(fly){
+   if(o?.fork)return 'Облети центральный шип. Путь за звездой чуть уже, путь по голубым искрам чуть шире.'
+   if(o?.flow)return o.flow<0?'Дальше ветер вверх. Взмахивай реже.':'Ветер тянет вниз. Взмахивай чаще.'
+   if(o?.type==='lock')return 'Следующий проход то шире, то уже. Держись ближе к центру.'
+   return 'Кью снижается сам. Каждый взмах возвращает его наверх.'
+  }
+  if(o?.type==='high')return 'Шип висит в воздухе. Пройди под ним без прыжка.'
+  if(o?.type==='crown')return 'Впереди высокий кристалл. Прыгни у розовой стрелки и повтори прыжок у голубой.'
+  if(o?.type==='bridge')return 'Впереди длинный ряд шипов. Удерживай кнопку прыжка, чтобы пролететь над ними.'
+  return 'Дождись розовой стрелки под Кью и нажми для прыжка.'
  }
  function update(){
   const running=mode==='run',paused=mode==='pause',done=mode==='over'
   overlay.hidden=!paused&&!done
   q('.a9overlay b').textContent=paused?'Пауза':score>startBest?'Новый рекорд!':'Полёт завершён'
   q('.a9overlay span').textContent=paused?'Нажми для продолжения':'Счёт '+score+'   /   ✦ '+stars+'   /   Серия '+bestStreak
-  q('.a9overlay em').textContent=paused?sectors[kind][sector][1]:finishNote
+  q('.a9overlay em').textContent=paused?pauseHint():finishNote
+  for(const btn of root.querySelectorAll('[data-difficulty]')){
+   btn.disabled=running
+   btn.setAttribute('aria-pressed',String((btn.dataset.difficulty==='expert')===expert))
+  }
+  q('[data-rule]').textContent=paused?'Смена режима начнёт новый полёт':expert?'Быстрее с первого уровня · Щит за 4 звезды':'Щит за 3 звезды · Рекорды режимов раздельные'
   pauseBtn.disabled=!running&&!paused
   root.dataset.phase=mode
   const pauseLabel=paused?'Продолжить':'Пауза'
@@ -409,39 +461,56 @@ function mount(container){
   stage();if(mode==='idle'){reset();route()}paint()
  }
  const special=()=>kind==='orbit'||kind==='shift'
- let theta,direction,roundTime,wave,ring,rail,target,change,origin,tracks,trails
- function spawnWave(){
-  const lev=sectorOf(score),n=score,pattern=n%5
-  const duration=[2.15,1.98,1.8,1.62,1.45][lev],omega=[1.09,1.26,1.45,1.66,1.9][lev]
-  const drift=lev>=2?(n%2?1:-1)*(.46+lev*.06):0
-  const count=lev===0?1:lev===1?2:lev===2?1:lev===3?2:(n%3===0?3:2)
-  // Place the next wave relative to the current trajectory. Even at max speed,
-  // a correctly timed reversal can reach the centre of any nearest opening.
+ let theta,direction,roundTime,wave,ring,rail,target,change,origin,tracks,trails,crossTime
+ function spawnWave(echo=false){
+  const n=score,lev=sectorOf(n),rush=pressure(n),pattern=n%5
+  const pair=!echo&&n>=(expert?2:15)&&n%5===2
+  const duration=(echo?1.06:[2.15,1.9,1.7,1.52,1.4][lev])*(expert?.84:1)*(1-rush*.14)
+  const omega=[1.09,1.26,1.46,1.66,1.92][lev]*(expert?1.22:1)*(1+rush*.18)*(echo?1.22:1)
+  const drift=lev>=2||expert?(n%2?1:-1)*(.42+lev*.06+rush*.18):0
+  const count=echo?2:lev===0?(expert?2:1):lev===1?2:lev===2?1:lev===3?2:(n%3===0?3:2)
+  // Vary the safe line relative to the trajectory. The intended reversal always
+  // falls between 22% and 74% of the countdown, including a short second pulse.
   const bias=pattern===2||n%7===4?Math.PI/count:Math.sin(n*2.7)*.21
-  ring={duration,omega,drift,count,angle:theta+omega*duration*direction+bias,half:count===1?(lev===0?.81:1.04):count===2?.665:.48}
+  let angle=theta+omega*duration*direction+bias
+  if(n>=5||expert){
+   const f=.48+.255*Math.sin(n*1.89+.4)
+   const coast=n%7===4||n%6===1
+   angle=theta+omega*duration*direction*(coast?1:1-2*f)-Math.PI/count
+  }
+  const half=(count===1?(lev===0?.81:1.04):count===2?.665:.48)+(expert?.085:0)+rush*.064
+  ring={duration,omega,drift,count,angle,half,pair,echo}
   roundTime=duration
  }
  function spawnTrack(t){
   const n=wave++,level=sectorOf(n)
-  const side=[1,-1,1,1,-1,-1,1,-1,-1,1,1,-1,1,-1,1,1,-1,-1,1,-1,-1,1,1,-1,1,-1,1][n%27]
-  const flip=level>=3&&(n%3===0||n%5===1)
-  tracks.push({n,t,side,flip,passed:false})
+  let side=[1,-1,1,1,-1,-1,1,-1,-1,1,1,-1,1,-1,1,1,-1,-1,1,-1,-1,1,1,-1,1,-1,1][n%27]
+  const middle=n>=(expert?3:15)&&n%6===3
+  const flip=!middle&&level>=3&&(n%3===0||n%5===1)
+  if((expert||level===4)&&n%6<3)side=n%6===1?-1:1
+  tracks.push({n,t,side,flip,middle,passed:false})
  }
  function resetSpecial(){
-  trails=[];direction=1;theta=Math.PI*.7;rail=target=origin=1;change=1
+  trails=[];direction=1;theta=Math.PI*.7;rail=target=origin=1;change=1;crossTime=.206
   wave=0;tracks=[]
   spawnWave();spawnTrack(1.7)
   for(let i=0;i<4;i++)addTrack()
  }
  function addTrack(){
   const pre=tracks.at(-1),lev=sectorOf(pre.n)
-  const gap=lev>=1&&pre.n%5===1?.71-lev*.044:[1.32,1.22,1.1,1.0,.875][lev]
+  const burst=(expert||lev===4)&&pre.n%6<2
+  const base=burst?.54:lev>=1&&pre.n%5===1?.71-lev*.044:[1.32,1.19,1.05,.95,.84][lev]
+  const gap=pre.middle||pre.n%6===2?Math.max(.79,base*(expert?.79:1)):Math.max(.416,base*(expert?.82:1)*(1-.18*pressure(pre.n)))
   spawnTrack(pre.t+gap)
  }
  function specialAction(){
   flap=.33
   if(kind==='orbit')direction*=-1
-  else {origin=rail;target*=-1;change=0}
+  else {
+   const next=tracks.find(t=>!t.passed)
+   crossTime=next?.middle&&next.t<.55?.41:.206
+   origin=rail;target*=-1;change=0
+  }
  }
  function waveAngle(){return ring.angle-ring.drift*roundTime}
  function impact(offset){
@@ -450,21 +519,22 @@ function mount(container){
  }
  function specialPhysics(dt){
   if(kind==='orbit'){
-   theta+=ring.omega*direction*dt;roundTime-=dt
+   theta+=ring.omega*direction*Math.min(dt,roundTime);roundTime-=dt
    if(roundTime<=0){
     const dist=impact(theta-ring.angle),r=Math.min(123,w*.34)
     if(dist<ring.half+.06&&!absorb())return finish('К концу отсчёта окажись на светлой дуге, подальше от шипов.')
-    point(dist>Math.PI/ring.count-.33,w/2+Math.cos(theta)*r,H/2+Math.sin(theta)*r)
-    spawnWave()
+    point(dist>Math.PI/ring.count-(expert?.245:.33),w/2+Math.cos(theta)*r,H/2+Math.sin(theta)*r)
+    spawnWave(ring.pair)
    }
   }else{
-   change=Math.min(1,change+dt/.206)
+   change=Math.min(1,change+dt/crossTime)
    rail=origin+(target-origin)*change*change*(3-2*change)
    for(const t of tracks){
     t.t-=dt
     if(!t.passed&&t.t<=0){
-     if(t.side*rail>-.08&&!absorb())return finish('Перелети на нить со звездой чуть раньше.')
-     t.passed=true;point(rail*t.side<-.87,x,lane(rail,x))
+     const collided=t.middle?Math.abs(rail)>.79:t.side*rail>-.08
+     if(collided&&!absorb())return finish(t.middle?'Нажми у голубой метки, чтобы пройти между двумя шипами.':'Перелети на нить со звездой чуть раньше.')
+     t.passed=true;point(t.middle?Math.abs(rail)<.52:rail*t.side<-.87,x,lane(rail,x))
     }
    }
    if(tracks[0].t<-.78){tracks.shift();addTrack()}
@@ -542,10 +612,19 @@ function mount(container){
    for(let j=-1;j<=1;j++)thorn(...at(ang+j*ring.half),j?.65:.85)
    gem(...at(ang+atStar),1.1)
   }
+  // Show the projected landing point; the marker follows reversals instantly.
+  const future=theta+direction*ring.omega*roundTime
+  const safe=impact(future-ring.angle)>=ring.half+.06
+  const [fx,fy]=at(future)
+  arc(fx,fy,12,0,TAU,2.4,safe?'#82ebff':'#ff699f')
+  if(!safe){line(c,fx-4,fy-4,fx+4,fy+4,2,'#ffbaba');line(c,fx-4,fy+4,fx+4,fy-4,2,'#ffbaba')}
   disc(c,cx,cy,58,'#170724')
   disc(c,cx,cy,55,'#08040f')
   arc(cx,cy,55,-Math.PI/2,TAU*f-Math.PI/2,3,f<.28?'#ff3d9d':'#db92ff')
-  star(c,cx,cy-27,5,'#ff5db4')
+  if(ring.echo||ring.pair){
+   c.fillStyle='#9eeaff';c.font='bold 14px monospace';c.textAlign='center'
+   c.fillText(ring.pair?'1 / 2':'2 / 2',cx,cy-21)
+  }else star(c,cx,cy-27,5,'#ff5db4')
   for(let i=0;i<Math.min(12,stars);i++){
    const a=TAU*i/12-Math.PI/2
    star(c,cx+Math.cos(a)*55,cy+Math.sin(a)*55,4,'#fff0ff')
@@ -569,7 +648,7 @@ function mount(container){
   for(const p of trails)star(c,...getPosition(p),Math.max(0,4-(clock-p.time)*12),'#ffeaff')
  }
  function railsView(){
-  const travel=clamp((w-x)/2.1,132,260)
+  const travel=clamp((w-x)/1.92,145,320)
   for(const s of [-1,1]){
    const col=s<0?'#b879ff':'#fe81e6'
    for(let i=0;i<5;i++){
@@ -585,6 +664,20 @@ function mount(container){
   for(const t of tracks){
    const px=x+t.t*travel
    if(px>w+40||px<-44||t.passed)continue
+   if(t.middle){
+    const mark=px-.205*travel
+    line(c,px,lane(-1,px),px,lane(1,px),1.25,'#57d6ff99')
+    for(const s of [-1,1]){
+     thorn(px,lane(s,px),1.17)
+     const my=lane(s,mark)
+     for(const z of [-1,1])line(c,mark+z*9,my-10*s,mark,my-2*s,3,'#87efff')
+     glow(c,mark,my,19,Math.abs(t.t-.205)<.11?'#b4ffffcc':'#6addff75')
+    }
+    const mid=lane(0,px)
+    arc(px,mid,24,0,TAU,1.8,'#94ecff')
+    gem(px,mid,1.1)
+    continue
+   }
    const dy=t.flip?clamp((t.t-.5)/.43,0,1):0,side=t.side*Math.cos(dy*Math.PI)
    if(t.flip&&dy>0)line(c,px,lane(side,px),px,lane(t.side,px),1,'#ff7cb566')
    if(t.flip&&dy>.6)thorn(px,lane(t.side,px),.55)
@@ -618,16 +711,18 @@ function mount(container){
   star(c,m,0,4.8,'#ff6fb7');c.restore()
  }
  function jewelY(o){
-  if(fly)return o.center
+  if(fly)return o.center+(o.fork?o.fork*54:0)
+  if(o.type==='crown')return rest-151
   if(o.type==='high')return rest
   return rest-(o.type==='bridge'?80:o.type==='lift'?87+(o.height-53)*.48:85)
  }
- function marker(o){
-  const px=o.x+o.width*.5-pace*(o.type==='bridge'?.56:.41),hot=Math.abs(px-x)<pace*.105
+ function marker(o,second=false){
+  const wait=second?.34:o.type==='crown'?.74:o.type==='bridge'?.56:.41
+  const px=o.x+o.width*.5-pace*wait,hot=Math.abs(px-x)<pace*.105
   if(hot)glow(c,px,ground,48,'#ff3dacc9')
-  line(c,px-23,ground,px+23,ground,4,hot?'#fff':'#ff158e')
+  line(c,px-23,ground,px+23,ground,4,hot?'#fff':second?'#78dcff':'#ff158e')
   for(let j=0;j<2;j++){
-   const py=ground+10+j*8,ink=hot?'#fff':'#ff60b8'
+   const py=ground+10+j*8,ink=hot?'#fff':second?'#78dcff':'#ff60b8'
    line(c,px-8,py+6,px,py,3,ink);line(c,px+8,py+6,px,py,3,ink)
   }
  }
@@ -652,6 +747,11 @@ function mount(container){
      const py=o.center+side*o.gap*.5
      spire(o.x,py,o.width,side<0?py:H-py,side,o.type==='lock')
     }
+    if(o.fork){
+     const my=o.center+o.fork*8
+     thorn(mid,my,1.04)
+     for(let i=0;i<3;i++)star(c,mid-6+i*7,o.center-o.fork*54,2.8,'#9bdefb')
+    }
     if(o.flow){
      for(let i=0;i<6;i++){
       const px=o.x-101,py=50+i*50+(clock*50)%50*o.flow
@@ -660,15 +760,24 @@ function mount(container){
     }
    }else{
     if(!o.passed&&o.type!=='high')marker(o)
+    if(o.type==='crown'&&!o.passed){
+     marker(o,true);glow(c,mid,ground-o.height,42,'#57e5ffbd')
+    }
     if(o.drone){
      if(o.type==='high')line(c,mid,0,mid,o.center-15,1,'#922461')
      thorn(mid,o.center,1.23)
     }else{
-     const n=Math.max(1,Math.floor(o.width/32))
+     const n=o.type==='crown'?1:Math.max(1,Math.floor(o.width/32))
      for(let j=0;j<n;j++){
       const d=o.width/n
       spire(o.x+j*d,ground-o.height,d,o.height,1,false)
       spire(o.x+j*d-3,ground-o.height*.5,d*.45,o.height*.5,1,false)
+      if(o.type==='crown'){
+       const tip=ground-o.height
+       line(c,mid,tip,mid-d*.5,tip+50,2,'#91e6ff')
+       line(c,mid,tip,mid+d*.5,tip+50,2,'#91e6ff')
+       star(c,mid,tip,7,'#b5eeff')
+      }
      }
     }
    }
@@ -698,13 +807,13 @@ function mount(container){
   // Motion stays continuous for the whole approach; no sudden pop on stage changes.
   const beat=Math.sin(clock*1.95+o.n*1.37)
   if(fly){
-   o.center=o.base+(o.type==='sway'?beat*24:0)
+   o.center=o.base+(o.type==='sway'?beat*(expert?29:24):0)
    o.gap=o.open+(o.type==='lock'?Math.sin(clock*2.65+o.n)*24:0)
   }else if(o.drone)o.center=ground-(o.type==='high'?118:51)+beat*4
   else if(o.type==='lift')o.height=53+beat*15
  }
  function obstacle(at){
-  const n=gate++,tier=sectorOf(n),slot=n%5
+  const n=gate++,tier=sectorOf(n),slot=n%5,rush=pressure(n)
   const o={x:at,n,passed:false,protected:false}
   if(fly){
    o.width=48
@@ -712,19 +821,32 @@ function mount(container){
    o.flow=o.type==='wind'?((n%4===0||n%4===1)?1:-1):0
    o.open=[196,179,174,168,152][tier]+(o.type==='lock'?10:0)
    o.base=n===0?H*.5:(H*.5+Math.sin(n*1.48)*(38+tier*4))
-   nextGap=[223,234,254,259,245][tier]+12*Math.sin(n*3.77)
+   o.open-=rush*15+(expert?22:0)
+   if(n>=(expert?3:15)&&n%5===3){
+    o.type='fork';o.open=214;o.base=H*.5+Math.sin(n*1.75)*14;o.flow=0;o.fork=n%2?1:-1
+   }else if(expert&&n%5===2&&tier<2)o.type='sway'
+   nextGap=[223,232,248,247,233][tier]+12*Math.sin(n*3.77)-rush*18
+   if(o.fork||n%5===2)nextGap+=25
   }else{
    o.type=tier===0?'roof':tier===1?['bridge','roof','bridge','roof','bridge'][slot]:tier===2?['high','low','high','roof','low'][slot]:tier===3?['lift','roof','lift','high','lift'][slot]:['low','bridge','high','lift','roof','high','bridge','lift','low','roof','bridge'][n%11]
+   if(n>=(expert?2:15)&&n%5===2)o.type='crown'
    o.drone=o.type==='high'||o.type==='low'
-   o.width=o.type==='bridge'?Math.round(pace*.51):o.drone?44:34+(n*13)%22
+   o.width=o.type==='bridge'?Math.round(speed(n)*.51):o.drone?44:34+(n*13)%22
    o.height=o.type==='bridge'?64:n===0?40:42+((n*19)%23)
-   nextGap=pace*(o.type==='bridge'?1.68:1.55-tier*.071+.07*Math.sin(n*3.6))
+   if(o.type==='crown'){o.height=135;o.width=52}
+   const doubleSoon=n+1>=(expert?2:15)&&(n+1)%5===2
+   const gap=o.type==='bridge'?1.61:o.type==='crown'?1.63:1.55-tier*.071+.07*Math.sin(n*3.6)-rush*.12-(expert?.16:0)
+   // Reserve enough time to land, even with a double jump followed by another obstacle.
+   nextGap=speed(n)*Math.max(doubleSoon?(o.type==='bridge'?1.78:1.47):1.015,gap)
   }
   tune(o);obstacles.push(o)
  }
- function speed(){return fly?Math.min(201,136+score*2.3):Math.min(293,195+score*3.42)}
+ function speed(n=score){
+  const base=fly?136+Math.min(22,n)*2.65+pressure(n)*29:195+Math.min(22,n)*3.5+pressure(n)*36
+  return base*(expert?(fly?1.17:1.12):1)
+ }
  function reset(){
-  y=fly?H*.5:rest;v=0;distance=0;clock=.35;score=0;obstacles=[];dust=[];holding=false;buffered=0
+  airJump=false;y=fly?H*.5:rest;v=0;distance=0;clock=.35;score=0;obstacles=[];dust=[];holding=false;buffered=0
   phase=0;flap=0;shield=false;blink=0;flash=0;finishNote='';sector=-1;gate=0;pace=speed()
   trails=[];newGoal()
   if(special())resetSpecial()
@@ -737,6 +859,11 @@ function mount(container){
   kind=game;fly=kind==='fly';mode='idle';root.dataset.game=kind
   for(const b of root.querySelectorAll('[data-g]'))b.setAttribute('aria-pressed',String(b.dataset.g===kind))
   records()
+  root.dataset.difficulty=expert?'expert':'normal'
+  q('[data-how]').textContent=specialTips[kind]
+  q('[data-expert]').textContent='Эксперт. '+challenge[kind]
+  q('.a9combo').title=expert?'Четыре звезды подряд дают щит':'Три звезды подряд дают щит'
+  goalDots.innerHTML='<i>✦</i>'.repeat(cost())
   const map=q('[data-map]');map.replaceChildren()
   sectors[kind].forEach(([name,tip],i)=>{
    const item=el(map,'div','a9step','')
@@ -762,15 +889,18 @@ function mount(container){
    }
    mode='run';reset()
    // Wide and narrow screens get the same time to land after the initial jump.
-   if(!special())obstacles[0].x=Math.max(obstacles[0].x,x+(fly?201:310))
-   startBest=best9[kind];was=0;info.textContent='';update();schedule()
+   if(!special())obstacles[0].x=x+(fly?246:310)
+   startBest=best9[profile()];was=0;info.textContent='';update();schedule()
    if(special())return
   }
   if(special())return specialAction()
   holding=true
   if(fly){v=-205;flap=.29}
-  else if(y>=rest-.1){v=-430;flap=.29}
-  else buffered=.135
+  else if(y>=rest-.1){v=-430;flap=.29;airJump=true}
+  else if(airJump&&y<rest-21){
+   airJump=false;v=-365;flap=.38
+   if(!reduced)for(let i=0;i<8;i++)dust.push({x,y:y+18,vx:(i-3.5)*24,vy:70+Math.random()*55,life:.5,col:'#97eaff'})
+  }else buffered=.135
  }
  function pause(){
   if(mode!=='run')return
@@ -778,7 +908,7 @@ function mount(container){
  }
  function finish(note){
   finishNote=note;mode='over';endedAt=performance.now();holding=false;update()
-  if(stars)q('[data-history]').textContent='Рекорд звёзд за полёт — '+starBest[kind]+' ✦.'
+  if(stars)q('[data-history]').textContent='Рекорд звёзд за полёт — '+starBest[profile()]+' ✦.'
   if(completed)info.textContent='✦ Цель выполнена. Следующий полёт откроет новую цель.'
  }
  function absorb(){
@@ -788,6 +918,10 @@ function mount(container){
  }
  function hit(o){
   // Test the body of the bat, leaving the wingtips free to skim a crystal.
+  if(o.fork){
+   const dx=x-(o.x+o.width/2),dy=y-o.center-o.fork*8
+   if(dx*dx/784+dy*dy/676<1)return true
+  }
   if(o.drone){
    const dx=x-(o.x+o.width/2),dy=y-o.center
    return dx*dx/1156+dy*dy/676<1
@@ -816,7 +950,7 @@ function mount(container){
   if(!fly&&holding&&v>76)v=76
   y+=v*dt
   if(!fly&&y>=rest){
-   y=rest;v=buffered>0?-430:0
+   y=rest;airJump=buffered>0;v=airJump?-430:0
    if(buffered>0){flap=.29;buffered=0}
   }
   buffered=Math.max(0,buffered-dt)
@@ -827,7 +961,7 @@ function mount(container){
   for(const o of obstacles){
    o.x-=pace*dt;tune(o)
    if(!o.protected&&hit(o)){
-    if(!absorb())return finish(fly?'Лети к белой звезде в центре просвета.':o.type==='high'?'Под висячим шипом можно пролететь без прыжка.':o.type==='bridge'?'Удерживай прыжок до конца клумбы.':'Прыгни, когда Кью поравняется с розовой стрелкой внизу.')
+    if(!absorb())return finish(o.fork?'Выбери проход над шипом или под ним. Обе стороны безопасны.':o.type==='crown'?'Дважды нажми для прыжка. Сначала у розовой стрелки, потом у голубой.':fly?'Лети к белой звезде в центре просвета.':o.type==='high'?'Под висячим шипом можно пролететь без прыжка.':o.type==='bridge'?'Удерживай прыжок до конца клумбы.':'Прыгни, когда Кью поравняется с розовой стрелкой внизу.')
     o.protected=true
    }
    if(!o.passed&&o.x+o.width*.5<=x){
@@ -880,13 +1014,21 @@ function mount(container){
  })
  on(root,'keyup',e=>{if(e.code==='Space'||e.key==='ArrowUp'||e.key==='Enter')holding=false})
  on(window,'storage',e=>{
-  const id=Object.keys(routes).find(id=>e.key===key(id)||e.key===key(id)+'.stars')
+  const id=Object.keys(routes).map(id=>profile(id)).find(id=>e.key===key(id)||e.key===key(id)+'.stars')
   if(id){readBest(id);records();if(mode==='idle')newGoal();route()}
  })
  on(document,'visibilitychange',()=>{if(document.hidden)pause()})
  on(window,'blur',pause)
  on(pauseBtn,'click',()=>{if(mode==='run')pause();else if(mode==='pause'){attempt();field.focus({preventScroll:true})}})
- for(let b of root.querySelectorAll('[data-g]'))on(b,'click',()=>{if(kind!==b.dataset.g)select(b.dataset.g)})
+ for(const b of root.querySelectorAll('[data-difficulty]'))on(b,'click',()=>{
+  const next=b.dataset.difficulty==='expert'
+  if(mode==='run'||next===expert)return
+  expert=next;select(kind);field.focus({preventScroll:true})
+ })
+ for(let b of root.querySelectorAll('[data-g]'))on(b,'click',()=>{
+  if(kind!==b.dataset.g)select(b.dataset.g)
+  field.focus({preventScroll:true})
+ })
  const resize=new ResizeObserver(()=>{if(valid())measure()});resize.observe(field)
  const observer=new IntersectionObserver(entries=>{livePage=entries[0].isIntersecting;if(!livePage)pause();else schedule()})
  observer.observe(field)
