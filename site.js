@@ -1,7 +1,18 @@
 ;(()=>{
 'use strict'
-const {books,news,tracks}=window.DR9Archive
-const asset=path=>window.embedded9?.[path]||path
+const {books,news,tracks,art,videos,unions,clan}=window.DR9Archive
+const mapped=new Map()
+function asset(path){
+ const embedded=window.embedded9?.[path]
+ if(!embedded)return path
+ if(!mapped.has(path)){
+  const [header,data]=embedded.split(',')
+  const raw=atob(data),file=new Uint8Array(raw.length)
+  for(let i=0;i<raw.length;i++)file[i]=raw.charCodeAt(i)
+  mapped.set(path,URL.createObjectURL(new Blob([file],{type:header.slice(5,-7)})))
+ }
+ return mapped.get(path)
+}
 const personal=books.some(b=>b.id===27)
 const $=s=>document.querySelector(s), $$=s=>Array.from(document.querySelectorAll(s))
 const main=$('#main')
@@ -24,7 +35,7 @@ const icons={
  book:'<path d="M2 4c4-.7 6.8-.4 10 2 3.2-2.4 6-2.7 10-2v15a12 12 0 0 0-10 1.5A12 12 0 0 0 2 19ZM12 6v14"/>',
  ranks:'<path d="m3 16 9-5 9 5M3 10l9-5 9 5M8 19l4-2 4 2"/>'
 }
-const icon=k=>`<svg aria-hidden="true" class="icon ${k}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${['tg','vk','star'].includes(k)?0:1.75}" stroke-linecap="round" stroke-linejoin="round">${icons[k]}</svg>`
+const icon=k=>`<svg aria-hidden="true" class="icon ${k==='book'?'bookIcon':k}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${['tg','vk','star'].includes(k)?0:1.75}" stroke-linecap="round" stroke-linejoin="round">${icons[k]}</svg>`
 const out=(url,html,cls='')=>`<a class="${cls}" href="${esc(url)}" target="_blank" rel="noopener noreferrer">${html} ${arrow}</a>`
 const tg='https://t.me/desrod9',vk='https://vk.ru/desrod9'
 const networks=()=>`<div class="row socials">${out(tg,icon('tg')+'ТГК «Инфо»','social')+out(vk,icon('vk')+'ВКонтакте','social')}</div>`
@@ -32,7 +43,90 @@ const inboxes=()=>`<div class="row inbox">${out(tg+'?direct',icon('tg')+'ЛС к
 const hot=(path,text)=>`<a class="btn mainBtn" href="#${path}">${text} <span>→</span></a>`
 const page=(tag,name,desc)=>`<div class="pageTitle"><div class="kicker"><a href="#home">DR9</a> &nbsp; / &nbsp; ${tag}</div><h1>${name}</h1>${desc?`<p>${desc}</p>`:''}</div>`
 const callout=()=>`<aside class="stripe"><div><div class="kicker">✦ &nbsp; @desrod9</div><h2>Новости и анонсы</h2><p>Время ближайшей сходки, новые квесты и события клана.</p></div>${networks()}</aside>`
-const flyer=()=>`<aside class="promo"><div><div class="kicker">Pony Town &nbsp; ✦ &nbsp; 16+</div><h2>Хочешь в DR9?</h2><p>Начни с правил Роделии, а затем напиши в сообщения сообщества или канала.</p>${hot('join','Как вступить')}</div><img loading="lazy" src="${asset('assets/kyu.webp')}" alt="Кью, маскот DR9"></aside>`
+const portrait='assets/desrod9-085-04.webp'
+function greetKyu(){
+ return `<button class="seeKyu" data-portrait aria-label="Рассмотреть рисунок «Кью на ладони»" title="Кью на ладони"><img src="${asset('assets/kyu.webp')}" alt="Кью с голубым бантом и повязкой с девяткой"></button>`
+}
+function openPortrait(){
+ const prior=slides
+ slides=[{src:portrait,title:'Кью на ладони · @wassup_there_m'}]
+ $('#light').addEventListener('close',()=>{if(slides.length===1&&slides[0].src===portrait)slides=prior},{once:true})
+ showSlide(0)
+}
+const pinnedPages=[
+ ['78','Команда','Кто за что отвечает','ADM'],
+ ['77','О проекте','Что мы играем в Pony Town','POST'],
+ ['68','Открытие DR9','Как началась новая история','OPEN'],
+ ['84','Знакомься, Кью','Летучая мышка Роделии','MASC']
+]
+function fieldGuide(){
+ const jumpList=[
+  ['read/0','Лор','Царапина и история Роделии'],
+  ['read/9','Правила','Общение, приём и отыгрыш'],
+  ['read/5','Сеттинг','Мания, Грешники и организации'],
+  ['read/8','РП-бой','Ход поединка и расчёт урона'],
+  ['read/7','Строй','Расстояние, движение и повороты'],
+  ['read/6','Стенд униформы','Броня и форма всех ветвей'],
+  ['info/week','Расписание','Дни и время встреч по Москве'],
+  ['unions','Союзы','Перемирия и связь с секретарём'],
+  ['art','Творчество','Рисунки, видео и снимки из игры']
+ ]
+ main.innerHTML=`<div class="wrap inside pinPage">
+ <div class="guideIntro"><div>${page('Инфо &nbsp; / &nbsp; Закреп','Путеводитель','Здесь собрано всё из закрепа «Инфо». Начни с истории клана или сразу переходи к нужным правилам.')}</div>${greetKyu()}</div>
+ <div class="pinGrid">${pinnedPages.map(([id,title,sub,tag])=>`<a href="#post/${id}"><div class="cluster"><span class="kicker">${tag}</span><b>→</b></div><strong>${title}</strong><span>${sub}</span></a>`).join('')}</div>
+ <div class="jumpGrid">${jumpList.map(([path,title,sub],i)=>`<a href="#${path}"><b>0${i+1}</b><span><strong>${title}</strong>${sub}</span> →</a>`).join('')}</div>
+ <div class="row pinEnd">${hot('books','Все статьи')}<a class="btn" href="#join">Как вступить</a>${out(tg+'/81','Закреп в «Инфо»','social')}</div>
+ </div>`
+}
+function teamPage(){
+ const crew=[
+  ['Франциска','Владелица и глава','team-franciska.jpg',
+   'Руководит проектом и отвечает за участников. Если вопрос между кланами требует её решения, Жанеля передаст его Франциске.',
+   '<a class="more" href="#post/77">О проекте →</a>'],
+  ['Шарлин','Глава и маскот клана','team-sharlin.jpg',
+   'Шарлин (@Akrate) рассказывает о Роделии, занимается рекламой и следит за тем, как участники общаются друг с другом.',
+   '<a class="more" href="#read/9">Правила клана →</a>'],
+  ['Веспера','Оформление DR9','art-73-2.jpg',
+   'Спасибо Веспере за обложки статей, аватарку и иллюстрации для Роделии. Загляни в её канал, чтобы увидеть больше работ.',
+   out('https://t.me/superxiixii2','Канал Весперы','more')],
+  ['Жанеля','Секретарь клана','art-73-5.jpg',
+   'К ней можно обратиться по вопросам союзов, совместных мероприятий и конфликтов между кланами. Вопросы об участниках решают главы.',
+   '<a class="more" href="#unions/contact">Союзы и контакты →</a>']
+ ]
+ return `<div class="crewGrid">${crew.map(([name,role,img,desc,link])=>
+  `<article class="crewCard"><div class="album">${photo('assets/'+img,name+' · '+role)}</div>
+   <div class="crewText"><span class="kicker">${role}</span><h2>${name}</h2><p>${desc}</p>${link}</div></article>`
+ ).join('')}</div>
+ <aside class="stripe crewContact"><div><h2>Хочешь вступить в DR9?</h2><p>Напиши в сообщения канала «Инфо» или сообщества ВКонтакте.</p></div>${inboxes()}</aside>`
+}
+function pinnedPost(id){
+ const [,title,,tag]=pinnedPages.find(([n])=>n===id)
+ const bodies={
+  '78':teamPage,
+  '77':()=>`<p>За стенами города снова вспышка Мании. Одни рискуют жизнью, чтобы остановить её, другие ищут способ подчинить. А твой персонаж сохранил разум после заражения. Теперь за ним пришли.</p>
+   <p>В Destroyed Rodelia-9 мы играем за Грешников. Одни подписывают контракт с корпорацией, другие идут в преступный синдикат. Можно остаться гражданином. Свою историю каждый пишет сам, а на общих квестах эти истории пересекаются.</p>
+   <div class="album">${photo(clan,'Иллюстрация к открытию DR9')}</div>
+   <h2>Что нас собирает вместе</h2><p>Мы любим киберпанк, придумываем персонажей и разыгрываем встречи в Pony Town. Между сюжетными событиями тренируемся, рисуем и проводим игры.</p>
+   <p class="hint">DR9 для игроков от 16 лет. В сюжетах встречаются жестокие сцены и преступления. Все события вымышлены и происходят в рамках ролевой игры.</p>
+   <div class="refs"><a href="#read/5/40">Кто такие Грешники →</a><a href="#info/week">Когда встречаемся →</a><a href="#join">Вступить в DR9 →</a></div>`,
+  '68':()=>`<div class="album">${photo('assets/desrod9-068-01.webp','Открытие DR9')}</div>
+   <h2>14 июля 2026 года</h2><p>Четыре года назад мы начали играть вместе под именем CoR. В день открытия Destroyed Rodelia-9 мы пригласили игроков в новую историю.</p>
+   <p>Страну охватила Мания. Она не различает героев и злодеев. Пока одни отдают жизни, сдерживая её, другие пробуют управлять хаосом. С какого решения начнётся история твоего персонажа?</p>
+   <p>В день открытия мы пообещали новые события и тёплые встречи. Одной из таких историй стало расследование, в котором вместе с нами участвовали ещё два клана.</p>
+   <div class="refs"><a href="#read/0">Читать историю мира →</a><a href="#post/103">Расследование на Хеллоуин →</a><a href="#join">Как присоединиться →</a></div>`,
+  '84':()=>`<div class="kyuSpot">${greetKyu()}</div>
+   <p>Узнаёшь повязку с девяткой и голубой бант? Это Кью, озорная летучая мышка и маскот нашего сообщества. Мания чуть-чуть задела и Кью.</p>
+   <div class="album">${photo('assets/desrod9-084-01.webp','Первый образ Кью','Кью в день знакомства с кланом, 20 августа 2026 года.')}</div>
+   <p>Когда мы представили Кью, в нашем Telegram было 50 подписчиков, а во ВКонтакте — 48. Тогда же рассказали о канале для творчества участников и анонсировали маленькую игрушку Кью для Pony Town.</p>
+   <p>С тех пор Кью появляется в рисунках и символике DR9. В галерее можно посмотреть, каким его увидели разные авторы. Работы также собраны в альбомах ${out(vk,'сообщества ВК','inline')} и в ${out(artChannel,'канале «Творчество»','inline')}.</p>
+   <div class="refs"><a href="#art/4">Рисунки с Кью →</a><a href="#games">Игры с Кью →</a><a href="#videos">Видео участников →</a></div>`
+ }
+ main.innerHTML=`<div class="wrap inside smallStory pinStory${id==='78'?' teamPage':''}"><a class="back" href="#guide">← &nbsp; Путеводитель</a>
+ ${page('Инфо &nbsp; / &nbsp; '+tag,id==='78'?'Команда <em>DR9</em>':title)}
+ ${bodies[id]()}<div class="row pinEnd"><a class="btn" href="#guide">Весь путеводитель</a>${out(tg+'/'+id,'Пост в «Инфо»','social')}</div></div>`
+}
+
+const flyer=()=>`<aside class="promo"><div><div class="kicker">Pony Town &nbsp; ✦ &nbsp; 16+</div><h2>Хочешь в DR9?</h2><p>Начни с правил Роделии, а затем напиши в сообщения сообщества или канала.</p>${hot('join','Как вступить')}</div>${greetKyu()}</aside>`
 let timeout
 function toast(text){
  const t=$('#toast');t.textContent=text;t.classList.add('visible')
@@ -92,7 +186,7 @@ function highlights(){
  return `<div class="features">${featureItems.map(([link,sub,title,art],i)=>`<a href="#${link}" class="feature f-${art}">${motif(art)}<div class="cluster"><span class="kicker">0${i+1} &nbsp; /</span>${arrow}</div><div><h3>${title}</h3><span>${sub}</span></div></a>`).join('')}</div>`
 }
 function coverNews(items){
- return `<div class="dispatch">${items.map(n=>`<a href="#post/${n.id}">${n.images[0]?`<img loading="lazy" src="${asset(n.images[0])}" alt="">`:`<div class="noPhoto">${motif(n.id===75?'rules':'city')}</div>`}<div class="newsText"><span class="kicker">${shortDate(n.date)} ${n.id===103?' · Спойлер':''}</span><h3>${esc(n.title)} &nbsp; →</h3></div></a>`).join('')}</div>`
+ return `<div class="dispatch">${items.map(n=>`<a href="#post/${n.id}">${n.images[0]?`<img loading="lazy" src="${asset(n.images[0])}" alt="">`:`<div class="noPhoto">${motif(n.id===75?'rules':'city')}</div>`}<div class="newsText"><span class="kicker">${shortDate(n.date)} ${n.id===103?' · Ивент':''}</span><h3>${esc(n.title)} &nbsp; →</h3></div></a>`).join('')}</div>`
 }
 function home(){
  main.innerHTML=`<section class="hero">
@@ -104,43 +198,54 @@ function home(){
   <button class="introToggle" data-intro><span>▷</span> Заставка</button>
  </section>
  <div class="wrap homeBody">
-   <div class="newsBar"><span class="kicker">✦ &nbsp; DR9 &nbsp; / &nbsp; ИНФО</span><span class="sep"></span><span class="lineTitle">Наши каналы</span>${networks()}</div>
+   <div class="newsBar"><a class="btn" href="#guide">✦ &nbsp; Путеводитель DR9 &nbsp; →</a><span class="sep"></span><span class="lineTitle">Наши каналы</span>${networks()}</div>
    ${lastRead()}
    ${titlebar('С чего начать','books','Все статьи')}${highlights()}
-   ${titlebar('Из «Инфо»','info','Вся хроника')}${coverNews([entry(100),entry(98),entry(85)])}
-   <div class="miniBanner"><div><div class="kicker">✦ &nbsp; Мини-игры</div><h2>Ночные полёты с Кью</h2><p>Четыре маршрута над Роделией. Попробуй пройти их без столкновений.</p>${hot('games','Играть')} <button class="plain" data-hunt>Где спрятался Кью?</button></div><img src="${asset('assets/kyu.webp')}" loading="lazy" alt="Кью на ладони"></div>
+   ${titlebar('Из «Инфо»','info','Вся хроника')}${coverNews([entry(100),entry(103),entry(85)])}
+   ${titlebar('Жизнь клана','art','Всё творчество')}${studio()}
+   <div class="miniBanner"><div><div class="kicker">✦ &nbsp; Мини-игры</div><h2>Ночные полёты с Кью</h2><p>Лети за светом звёзд. У каждого из четырёх маршрутов свои правила.</p>${hot('games','Играть')} <button class="plain" data-hunt>Где спрятался Кью?</button></div>${greetKyu()}</div>
    <div class="row joinFoot"><h2>Хочешь в клан?</h2>${hot('join','Как вступить')}</div>
  </div>`
  switchScene(sector)
  $$('.sector button').forEach((b,i)=>b.onclick=()=>switchScene(i))
  document.fonts.ready.then(()=>{if($('#city'))city9($('#city'),sector)})
 }
-function info(){
+function info(focus){
  main.innerHTML=`<div class="wrap inside">
   ${page('Инфо','О клане','Destroyed Rodelia-9 — ролевой клан в Pony Town для игроков от 16 лет. Мы создаём персонажей, проходим квесты и вместе продолжаем историю Роделии.')}
   <div class="profileIntro">
-   <img src="${asset('assets/desrod9-072-01.webp')}" alt="Общий снимок участников у фонтана в Pony Town">
+   <section class="album profileShot">${photo(clan,"DR9 · Иллюстрация к открытию Роделии, 14 июля 2026 года")}</section>
    <div><div class="kicker">CoR &nbsp; → &nbsp; DR9</div><h2>Откуда мы</h2>
    <p>История клана началась 18 июня 2022 года под именем CoR. 14 июля 2026 года мы открыли новую главу под названием Destroyed Rodelia-9.</p>
    <p>В игре идёт 2806 год. За пределами стен города Мания меняет людей до неузнаваемости. Каждый из нас играет за Грешника, которому она даровала способности.</p>
-   <p><b>Главы клана</b> — Шарлин и Франциска.</p>${networks()}</div>
+   <p><b>Главы клана</b> — Шарлин и Франциска.</p><div class="row"><a class="pinShortcut" href="#post/78">Команда DR9 →</a><a class="pinShortcut" href="#guide">Путеводитель из «Инфо» →</a></div>${networks()}</div>
   </div>
-  ${titlebar('Неделя в DR9')}
-  <div class="row weekNote"><span>Обычное расписание по Москве (UTC+3). Изменения публикуем в «Инфо».</span>${out(tg+'/79','Расписание в ТГК','more')}</div>
-  <div class="week">${[['Вторник','19:00','РП-квест','Вместе пишем продолжение истории.'],['Четверг','20:00','Пиар-обход','Знакомим игроков Pony Town с кланом.'],['Суббота','19:00','РП-бой и строй','Отрабатываем броски и построения.'],['Воскресенье','19:00','Игровой обход','Встречаемся и играем всей компанией.']].map(([d,t,n,desc])=>`<div><div class="cluster"><strong>${d}</strong><time>${t}</time></div><h3>${n}</h3><p>${desc}</p></div>`).join('')}</div>
+  <div id="week">${titlebar('Неделя в DR9')}</div>
+  <div class="row weekNote"><span>Время московское (UTC+3). Понедельник, среда и пятница — выходные. Изменения публикуем в «Инфо».</span>${out(tg+'/79','Расписание в ТГК','more')}</div>
+  <div class="week">${[
+   ['Вторник','19:00','РП-квест','Вместе пишем продолжение истории.',['9/44','Правила отыгрыша']],
+   ['Четверг','20:00','Пиар-обход','Знакомим игроков Pony Town с кланом.',['3/19','Как проходит обход']],
+   ['Суббота','19:00','РП-бой и строй','Отрабатываем броски и построения.',['8','РП-бой'],['7','Строй']],
+   ['Воскресенье','19:00','Игровой обход','Встречаемся и играем всей компанией.',['4','Правила игр']]
+  ].map(([d,t,n,desc,...refs])=>`<div><div class="cluster"><strong>${d}</strong><time>${t}</time></div><h3>${n}</h3><p>${desc}</p><div class="row">${refs.map(([id,text])=>`<a class="more" href="#read/${id}">${text} →</a>`).join('')}</div></div>`).join('')}</div>
   <div class="newsAnchor">${titlebar('Хроника клана')}${hideKyu('info')}</div>
   <p>Избранные события из ${out(tg,'канала «Инфо»','inline')} в хронологии публикаций. Свежие объявления — в канале и ${out(vk,'сообществе ВК','inline')}.</p>
   ${coverNews(news)}
-  <aside class="stripe diplomacy"><div><div class="kicker">Союзы и конфликты</div><h2>Жанель</h2><p>Секретарь DR9. Обращайся только по вопросам между кланами.</p></div><div class="row">${out('https://t.me/softcorebitch','Telegram','btn')}${out('https://vk.ru/pivoliza0_o','ВКонтакте','btn')}</div></aside>
+  ${studio()}
   ${flyer()}
  </div>`
+ if(focus==='week'){
+  const week=$('#week')
+  week.scrollIntoView()
+  $('.profileShot img').decode().then(()=>{if(week.isConnected)week.scrollIntoView()}).catch(()=>{})
+ }
 }
 function join(){
  main.innerHTML=`<div class="wrap inside"><div class="joinTop">${page('Приём в клан','Вступить в <em>DR9</em>','Если тебе уже есть 16 и ты играешь в Pony Town, вот как к нам присоединиться.')}${motif('rift')}${hideKyu('join')}</div>
  <div class="steps">
   <section><div class="cluster"><b>01</b>${icon('book')}</div><h2>Правила Роделии</h2><p>Прочитай правила клана и узнай, как проходят сходки.</p><a class="btn" href="#read/9">Читать правила →</a></section>
   <section><div class="cluster"><b>02</b>${icon('tg')}</div><h2>Напиши нам</h2><p>Напиши в ЛС сообщества ВКонтакте или канала «Инфо» в Telegram. Хватит короткого «Привет! Хочу вступить в DR9».</p>${inboxes()}</section>
-  <section><div class="cluster"><b>03</b>${kyu9.sprite()}</div><h2>Первые пять дней</h2><p>После приёма ты станешь гражданином Роделии. Начнётся испытательный срок. Мы поможем с формой и созданием персонажа.</p><a class="btn" href="#read/2">Первые шаги →</a></section>
+  <section><div class="cluster"><b>03</b>${kyu9.sprite()}</div><h2>Первые пять дней</h2><p>После приёма ты станешь гражданином Роделии. Начнётся испытательный срок. Мы поможем с формой и созданием персонажа.</p><a class="btn" href="#read/2">Протокол новичка →</a></section>
  </div>
  <div class="row joinFoot"><h2>✦ &nbsp;Да пребудет с тобой Мания.</h2><a href="#read/60" class="more">Подробнее о вступлении →</a></div>
  ${callout()}</div>`
@@ -151,35 +256,216 @@ function ranks(org,code){
  guestRanks.mount($('#tree'),org,code)
 }
 function games(){
- main.innerHTML=`<div class="wrap inside">${page('Аркада','Игры с Кью','Выбери маршрут. За каждое пройденное препятствие получишь очко. Рекорды сохраняются в этом браузере.')}<div id="game"></div>
- <div class="row ctas"><button class="btn" data-hunt>Где прячется Кью?</button><a class="btn" href="#post/84">Знакомство с Кью →</a><a class="btn" href="#post/85">Рисунки участников →</a></div>${callout()}</div>`
+ main.innerHTML=`<div class="wrap inside">${page('Аркада','Игры с Кью','Выбери маршрут и собирай звёзды. Три звезды подряд дадут Кью защитный щит.')}<div id="game"></div>
+ <div class="row ctas"><button class="btn" data-hunt>Где прячется Кью?</button><a class="btn" href="#post/84">Знакомство с Кью →</a><a class="btn" href="#art/4">Кью глазами участников →</a></div>${callout()}</div>`
  arcade9.mount($('#game'))
 }
 
 
 let query='',category='Все',marks=new Set(get('marks',[]).filter(n=>book(n)))
-const content=b=>b.blocks.map(t=>t.text||t.caption||t.alt||'').join(' ')
+const plain=t=>t.text||t.caption||t.alt||t.rows?.flat().join(' ')||t.items?.map(i=>i.label).join(' ')||''
+const content=b=>b.blocks.map(plain).join(' ')
 const searchable=new Map(books.map(b=>[b.id,norm([b.title,b.lead,b.group,content(b)].join(' '))]))
 const duration=b=>Math.max(1,Math.ceil(content(b).trim().split(/\s+/).length/175))+' мин'
 function lastRead(){
  const where=get('place',null)
- if(!where||!book(where.id)||!where.at)return ''
- return `<a href="#read/${where.id}/${where.at}" class="resume">${icon('book')}<span>Продолжить чтение &nbsp;·&nbsp; <b>${esc(book(where.id).title)}</b></span> →</a>`
+ if(!where||!book(where.id)||!Number.isInteger(where.at)||!book(where.id).blocks[where.at])return ''
+ return `<a href="#read/${where.id}/${where.at}${Object.hasOwn(walks,where.trail)?'/'+where.trail:''}" class="resume">${icon('book')}<span>Продолжить чтение &nbsp;·&nbsp; <b>${esc(book(where.id).title)}</b></span> →</a>`
 }
 function volumeArt(b){
- const picture=b.art.startsWith('assets/')?b.art:({1:'assets/02-guardians-01.webp',2:'assets/03-start-01.webp',6:'assets/desrod9-100-01.webp',4:'assets/desrod9-072-01.webp',11:'assets/desrod9-085-01.webp',10:'assets/kyu.webp'})[b.id]
- const badge={0:'ЛОР',5:'МИР',60:'16+',9:'DR9',8:'РП',7:'СТРОЙ',12:'W.O.R.M.',3:'ЭК'}
- if(picture)return `<img src="${asset(picture)}" loading="lazy" alt="">`
- return `<div class="paper paper${b.id%4}">${motif(['rift','city','rank','rules'][b.id%4])}<strong>${badge[b.id]||'✦'}</strong></div>`
+ if(b.art.startsWith('assets/'))return `<img src="${asset(b.art)}" loading="lazy" alt="${esc(b.title)} · обложка">`
+ const label=({4:'ПРАВИЛА ИГР',60:'ВСТУПИТЬ В DR9',11:'ТВОРЧЕСТВО',12:'W.O.R.M.',10:'КЬЮ'})[b.id]||b.title.split(' · ')[0].toUpperCase()
+ const orbits=Array.from({length:24},(_,j)=>`<path d="M-50 ${120+j*3} Q${105+j*3} ${-108+j*5}, ${228+j*2} ${72+j} T${575+j} ${86+j*4} T810 ${j*9}M-75 ${365+j*3} C15 180 254 ${560-j*8} ${425+j*4} ${282-j*3} S632 ${370-j*7} 735 70" />`).join('')
+ const size=Math.min(62,510/Math.max(1,label.length))
+ const len=Math.min(488,label.length*size*1.03)
+ return `<svg class="typeCover" viewBox="0 0 640 410" role="img" aria-label="${esc(label)}">
+ <g fill="none" stroke-width="1">
+ <g stroke="#661fb8" opacity=".32">${orbits}</g>
+ <g transform="translate(0 410) scale(1 -1)" stroke="#4f058e" opacity=".22">${orbits}</g>
+ <g transform="rotate(57 335 190)" stroke="#741eb4" opacity=".12">${orbits}</g></g>
+ <path d="M20 20H620V390H20Z" fill="none" stroke="#31134f"/>
+ <g fill="#4a186d"><path d="M104 260l7 42 39 7-39 6-7 54-7-54-39-6 39-7z"/><path d="M80 50l4 15 13 3-13 3-4 15-3-15-13-3 13-3z" fill="#2044fc"/><path stroke="#b210bc" fill="none" stroke-width="3" d="M535 223l6 31 25 6-25 5-6 32-6-32-25-5 25-6z"/></g>
+ <path fill="#9925a3" opacity=".38" d="M490 299h140v37H490z"/><path stroke="#3911ba" stroke-width="9" d="M583 181v198"/>
+ <g text-anchor="middle" font-family="Unbounded, sans-serif" font-weight="800" font-size="${size}" letter-spacing="-2">
+ <text x="320" y="226" textLength="${len}" lengthAdjust="spacingAndGlyphs" stroke="#cd16c5" stroke-width=".92" fill="none">${esc(label)}</text>
+ <text x="320" y="214" textLength="${len}" lengthAdjust="spacingAndGlyphs" fill="#bc0bb6">${esc(label)}</text></g>
+ <text x="143" y="337" font-family="monospace" font-size="16" letter-spacing="1.25" fill="#a821a9">destroyed rodelia-9</text></svg>`
 }
 function bookmark(b,small=false){
  return `<button data-mark="${b.id}" class="mark${small?' smallMark':''}" aria-pressed="${marks.has(b.id)}" aria-label="Закладка · ${esc(b.title)}" title="Добавить или убрать закладку">${icon('ribbon')}${small?'':marks.has(b.id)?'В закладках':'В закладки'}</button>`
 }
+// Short reading routes lead directly to the relevant paragraphs.
+const walks={
+ start:{title:'Первая сходка',color:'#ff91d8',steps:[
+  [2,4,'Форма гражданина'],[2,8,'Ник и код SIPN'],[2,15,'Карта до места сбора'],[7,2,'Место в строю'],[2,25,'Как предупредить о пропуске']
+ ],q:'У тебя внезапно поменялись планы. Как предупредить о пропуске?',choices:['Попросить друга написать за тебя','Самому сообщить ТОПам и оставить отчёт с ником, датой и причиной','Дождаться следующей сходки'],ok:1,why:'Напиши за себя в день встречи. Если всё-таки придёшь, удали сообщение о пропуске.',ref:4},
+ world:{title:'Мир Роделии',color:'#b798ff',steps:[
+  [0,5,'Что случилось с миром'],[5,8,'Откуда опасность'],[5,40,'За кого мы играем'],[5,173,'Как выбрать свой путь']
+ ],q:'Чем Грешники отличаются от Поражённых?',choices:['Они сохранили собственную волю','Они не сталкивались с Манией','Они родились до Царапины'],ok:0,why:'Мания пробудилась в Грешниках иначе. Они сохранили волю, но всё ещё рискуют стать Поражёнными.',ref:2},
+ battle:{title:'Первый РП-бой',color:'#83ddff',steps:[
+  [8,3,'Характеристики'],[8,11,'Как начать бой'],[8,20,'Атака и защита'],[8,23,'Расчёт урона'],[8,29,'Условия зачёта'],[2,44,'Как подтвердить результат']
+ ],q:'У тебя 80 HP. Сопернику выпало 47 атаки, а тебе 52 блока. Сколько HP останется?',choices:['75 HP','85 HP','80 HP'],ok:2,why:'Блок оказался выше атаки. Удар не нанёс урона, здоровье осталось прежним.',ref:3},
+ rank:{title:'Повышение',color:'#ebb3ff',steps:[
+  [12,22,'Статус гражданина'],[12,6,'SYNC, MUT и SIN-XP'],[3,124,'Как получить ЭК'],[12,12,'Смена ветви'],[12,32,'Требования к грейду F']
+ ],q:'У гражданина уже 12% MUT. Выполнено ли условие по MUT для грейда F?',choices:['Нет, значение должно быть ровно 5%','Да, для F достаточно 5% и выше','Нет, 10% — верхний предел'],ok:1,why:'Для F нужно от 5% MUT. Остальные условия проверяются отдельно. На карте рангов можно посмотреть требования к следующей ступени.',ref:4}
+}
+const passed=new Set(get('walks',[]).filter(id=>Object.hasOwn(walks,id)))
+const walkLink=(id,i)=>'#read/'+walks[id].steps[i].slice(0,2).join('/')+'/'+id
+function guideStart(){
+ return `<section class="guideStart">
+ <div class="guideHead">${greetKyu()}<div class="wayTitle"><span>Маршруты Кью</span><small>Выбери тему, чтобы открыть нужные главы</small></div></div>
+ <div class="guideWays">${Object.entries(walks).map(([id,w])=>`<button style="--spark:${w.color}" data-walk="${id}">${icon('star')}<span>${w.title}</span><b>${passed.has(id)?'✓':'→'}</b></button>`).join('')}</div>
+ </section>`
+}
+function walkBar(id,b,at){
+ if(!Object.hasOwn(walks,id))return ''
+ const w=walks[id],i=w.steps.findIndex(([n,k])=>b.id===n&&k===+at)
+ if(i<0)return ''
+ const next=w.steps[i+1]
+ return `<div class="walkBar" style="--spark:${w.color}"><button data-walk="${id}" data-step="${i}">${icon('star')}<span>${w.title}</span> <b>${i+1}/${w.steps.length}</b></button>
+ ${next?`<a href="${walkLink(id,i+1)}" aria-label="Дальше · ${next[2]}"><span>${next[2]}</span> →</a>`:`<button data-quiz="${id}">Вопрос Кью ✧</button>`}</div>`
+}
+function openGuide(id,step=-1,quiz=false){
+ const w=walks[id]
+ if(!w)return
+ const dialog=$('#path9')||document.body.appendChild(document.createElement('dialog'))
+ dialog.id='path9';dialog.setAttribute('aria-labelledby','guideTitle')
+ dialog.style.setProperty('--spark',w.color)
+ dialog.innerHTML=`<button class="cross" aria-label="Закрыть">×</button>
+ <div class="kicker">${kyu9.sprite()} ${quiz?'Вопрос Кью':'Маршрут Кью'}</div>
+ <h2 id="guideTitle">${w.title}</h2>
+ ${quiz?`<p>${w.q}</p>
+ <div class="replies">${w.choices.map((choice,i)=>`<button data-choice="${i}">${choice}</button>`).join('')}</div><div role="status" id="advice"></div>
+ <div class="row"><a class="more" href="${walkLink(id,w.ref)}">К правилу →</a>${id==='rank'?'<a class="more" href="#ranks">К карте рангов →</a>':''}<a class="more" href="#books">Все статьи</a></div>`
+ :`<p>Начни с любой главы. Чтобы вернуться к шагам, нажми на название маршрута над статьёй.</p>
+ <div class="waypoints">${w.steps.map(([n,k,title],i)=>`<a href="${walkLink(id,i)}" ${i===step?'aria-current="step"':''}><b>${i===step?'✦':'0'+(i+1)}</b><span>${title}<small>${book(n).title}</small></span> →</a>`).join('')}</div>
+ <button data-quiz="${id}" class="more">${passed.has(id)?'✓ Пройти ещё раз':'Проверить себя'} &nbsp; →</button>`}`
+ if(!dialog.open)dialog.showModal()
+ dialog.scrollTop=0
+ dialog.querySelectorAll('[data-choice]').forEach((el,i)=>el.onclick=()=>{
+  const ok=i===w.ok
+  dialog.querySelectorAll('[data-choice]').forEach(btn=>btn.removeAttribute('data-result'))
+  el.dataset.result=ok?'yes':'no'
+  $('#advice').innerHTML=ok?`<strong>✦ Верно!</strong> ${w.why}`:'Попробуй ещё раз или загляни в правило.'
+  if(ok){
+   passed.add(id);store('walks',[...passed])
+   dialog.querySelectorAll('[data-choice]').forEach(btn=>btn.disabled=true)
+   const badge=$('.guideWays [data-walk="'+id+'"] b')
+   if(badge)badge.textContent='✓'
+   if(!matchMedia('(prefers-reduced-motion: reduce)').matches){
+    for(let n=0;n<10;n++){
+     const star=document.createElement('i');star.textContent='✦';star.className='prizeStar'
+     el.append(star)
+     const a=n*Math.PI/5
+     star.animate([{opacity:1,transform:'scale(.3)'},{opacity:0,transform:`translate(${Math.cos(a)*87}px,${Math.sin(a)*66}px) rotate(90deg) scale(1.35)`}],{duration:790,easing:'ease-out'}).onfinish=()=>star.remove()
+    }
+   }
+  }
+ })
+}
+function initFinder(){
+ const form=$('#findInside'),input=$('#needle'),status=$('#hitCount'),toggle=$('#searchPage')
+ let hits=[],i=0
+ function clear(){
+  const nodes=new Set()
+  for(const entry of hits){nodes.add(entry.parentNode);entry.replaceWith(entry.textContent)}
+  nodes.forEach(p=>p?.normalize());hits=[];i=0
+ }
+ function move(step){
+  if(!hits.length)return
+  hits[i].classList.remove('currentHit')
+  i=(i+step+hits.length)%hits.length
+  hits[i].classList.add('currentHit')
+  status.textContent=(i+1)+' / '+hits.length
+  hits[i].scrollIntoView({block:'center'})
+ }
+ function find(){
+  clear()
+  const key=input.value.trim().toLowerCase().replace(/ё/g,'е')
+  if(!key){status.textContent='';return}
+  const walk=document.createTreeWalker($('.prose'),NodeFilter.SHOW_TEXT)
+  const nodes=[]
+  while(walk.nextNode())if(!walk.currentNode.parentElement.closest('button,input,svg,.d9calc'))nodes.push(walk.currentNode)
+  for(const node of nodes){
+   const value=node.nodeValue,cmp=value.toLowerCase().replace(/ё/g,'е')
+   let start=0,pos=cmp.indexOf(key)
+   if(pos<0)continue
+   const frag=document.createDocumentFragment()
+   while(pos>=0){
+    const tag=document.createElement('mark')
+    tag.textContent=value.slice(pos,pos+key.length);hits.push(tag)
+    frag.append(value.slice(start,pos),tag)
+    start=pos+key.length;pos=cmp.indexOf(key,start)
+   }
+   frag.append(value.slice(start));node.replaceWith(frag)
+  }
+  if(hits.length)move(0);else status.textContent='Нет'
+ }
+ const close=()=>{clear();form.hidden=true;toggle.setAttribute('aria-expanded','false');toggle.focus({preventScroll:true})}
+ toggle.onclick=()=>{
+  if(!form.hidden)return close()
+  if(innerWidth<900)$('.chapters details').open=false
+  form.hidden=false;toggle.setAttribute('aria-expanded','true');input.focus({preventScroll:true});input.select();find()
+ }
+ form.onsubmit=e=>{e.preventDefault();move(1)}
+ input.oninput=find
+ form.onkeydown=e=>{if(e.key==='Escape'){e.preventDefault();close()}else if(e.key==='Enter'&&e.shiftKey){e.preventDefault();move(-1)}}
+ $('#hitPrev').onclick=()=>move(-1);$('#hitNext').onclick=()=>move(1);$('#hitEnd').onclick=close
+}
+
+function duelWidget(){
+ return `<section class="d9calc" aria-label="Тренажёр расчёта урона">
+  <div class="d9calcTop"><strong>Урон за один удар</strong><button type="button" data-d9reset>Вернуть пример</button></div>
+  <div class="d9calcHint">Введи текущее здоровье и результаты двух бросков.</div>
+  <div class="d9calcFields">
+   <label>HP до удара<input type="number" inputmode="numeric" min="0" step="1" value="100" required></label>
+   <label>Атака<input type="number" inputmode="numeric" min="0" step="1" value="86" required></label>
+   <label>Блок<input type="number" inputmode="numeric" min="0" step="1" value="60" required></label>
+  </div>
+  <div class="d9calcResult" role="status" aria-atomic="true">
+   <span data-d9math></span><strong data-d9hp></strong>
+  </div>
+  <div class="d9calcBar" aria-hidden="true"><i></i></div>
+ </section>`
+}
+function bindDuel(){
+ const root=document.querySelector('.d9calc')
+ if(!root||root.dataset.bound)return
+ root.dataset.bound='1'
+ const fields=[...root.querySelectorAll('input')]
+ const math=root.querySelector('[data-d9math]'),hp=root.querySelector('[data-d9hp]'),bar=root.querySelector('.d9calcBar i')
+ function preview(){
+  const numbers=fields.map(input=>{
+   const n=input.valueAsNumber,ok=Number.isSafeInteger(n)&&n>=0&&input.validity.valid
+   input.setAttribute('aria-invalid',String(!ok))
+   return ok?n:null
+  })
+  if(numbers.includes(null)){
+   math.textContent='Укажи в каждом поле целое число от нуля.'
+   hp.textContent='';bar.style.width='0%';root.dataset.hit='empty'
+   return
+  }
+  const [before,attack,block]=numbers
+  const damage=Math.max(0,attack-block),left=Math.max(0,before-damage)
+  math.textContent=damage?attack+' − '+block+' = '+damage+' урона':'Удар заблокирован. Урон 0'
+  hp.textContent='Осталось '+left+' HP'
+  bar.style.width=(before?100*left/before:0)+'%'
+  root.dataset.hit=damage?'strike':'block'
+ }
+ root.addEventListener('input',preview)
+ root.querySelector('[data-d9reset]').addEventListener('click',()=>{
+  fields.forEach(input=>{input.value=input.defaultValue})
+  preview()
+ })
+ preview()
+}
+
 function catalog(){
  main.innerHTML=`<div class="wrap inside">
- <div class="catTop">${page('Библиотека','Все статьи',personal?'Статьи, справки и инструкции по созданию образов. Копия для ТОПов.':'Лор и правила Роделии, устройство корпораций и игры на сходках. Статьи и иллюстрации открываются без интернета.')}${hideKyu('books')}</div>
+ <div class="catTop">${page('Библиотека','Все статьи',personal?'Статьи, справки и инструкции по созданию образов. Копия для ТОПов.':'Ищи по слову, названию игры или коду ранга. Можно начать с маршрута Кью.')}${hideKyu('books')}${lastRead()}</div>
  <div class="find"><label>${icon('lens')}<input type="search" id="search" value="${esc(query)}" placeholder="Поиск по названию и тексту" aria-label="Искать по статьям"></label>
  <button data-filter="Закладки">${icon('ribbon')} Закладки <span>${marks.size}</span></button></div>
+ ${guideStart()}
  <div class="filters">${['Все',...new Set(books.map(b=>b.group))].map(group=>`<button data-filter="${esc(group)}">${group}</button>`).join('')}</div>
  <div id="results" role="status"></div>
  <div class="shelf"></div>${callout()}</div>`
@@ -189,15 +475,16 @@ function catalog(){
 }
 function listBooks(){
  const text=norm(query)
+ $('.guideStart').hidden=!!text||category!=='Все'
  const items=books.filter(b=>(category==='Все'||b.group===category||category==='Закладки'&&marks.has(b.id))&&(!text||searchable.get(b.id).includes(text)))
  $$('[data-filter]').forEach(x=>x.setAttribute('aria-pressed',String(category===x.dataset.filter)))
  $('.find button span').textContent=marks.size
  $('#results').textContent=`Показано ${items.length} из ${books.length}`
  $('.shelf').innerHTML=items.map(b=>{
-   const at=text&&!norm(b.title).includes(text)?b.blocks.findIndex(t=>norm(t.text||t.caption||t.alt).includes(text)):-1
+   const at=text&&!norm(b.title).includes(text)?b.blocks.findIndex(t=>norm(plain(t)).includes(text)):-1
    let summary=esc(b.lead)
    if(at>=0){
-    const t=b.blocks[at],s=(t.text||t.caption||t.alt||'').replace(/\s+/g,' ').trim(),idx=norm(s).indexOf(text),start=Math.max(0,idx-25),end=idx+text.length
+    const t=b.blocks[at],s=plain(t).replace(/\s+/g,' ').trim(),idx=norm(s).indexOf(text),start=Math.max(0,idx-25),end=idx+text.length
     summary=(start?'…':'')+esc(s.slice(start,idx))+'<mark>'+esc(s.slice(idx,end))+'</mark>'+esc(s.slice(end,idx+115))+(s.length>idx+115?'…':'')
    }
    return `<article class="book"><a href="#read/${b.id}${at<0?'':'/'+at}"><div class="bookArt">${volumeArt(b)}</div><div class="bookText"><div class="kicker">${esc(b.group)} &nbsp; / &nbsp; ${duration(b)}</div><h2>${esc(b.title)}</h2><p>${summary}</p></div></a>${bookmark(b,true)}</article>`
@@ -227,13 +514,75 @@ $('#light').ontouchend=e=>{
  const d=fromX-e.changedTouches[0].clientX
  if(Math.abs(d)>65)showSlide(slideIndex+Math.sign(d))
 }
+const artChannel='https://t.me/dr9archive'
+const byId=id=>art.find(p=>p.id===id)
+const creativeLinks=()=>`<div class="row archiveTabs ${location.hash==='#videos'?'isVideo':''}"><a href="#art" class="btn">Галерея</a><a href="#videos" class="btn">▷ &nbsp;Видео · ${videos.length}</a><a href="#read/11" class="btn">Как прислать работу</a>${out(artChannel,'ТГК «Творчество»','social')}</div>`
+function studio(){
+ const cards=[['art','Рисунки и встречи',byId(170).images[0]],['videos','Видео участников',byId(158).images[1]],['unions','Союзы клана',unions[0].image]]
+ return `<div class="studio">${cards.map(([id,title,src])=>`<a href="#${id}"><img loading="lazy" src="${asset(src)}" alt=""><strong>${title} &nbsp; →</strong></a>`).join('')}</div>`
+}
+function relations(focus){
+ main.innerHTML=`<div class="wrap inside relations">
+ ${page('О клане','Союзы DR9','Наши общие истории начинаются со знакомства. Здесь собраны договорённости с другими кланами и кадры со встреч.')}
+ <div class="pacts">${unions.map(u=>`<article id="pact-${u.id}" class="pact"><div class="album">${photo(u.image,'DR9 × '+u.title)}</div>
+  <div class="pactText"><div class="cluster"><span class="kicker">${shortDate(u.date)}</span><strong class="status ${u.frozen?'frost':''}">${u.frozen?'Союз заморожен':'Перемирие'}</strong></div>
+  <h2>DR9 × ${u.title}</h2><p class="fullName">${u.name}</p>
+  ${u.frozen?'<p class="iceNote">Договор на паузе. Ниже сохранён текст на день заключения союза.</p>':''}
+  <blockquote>${esc(u.text)}</blockquote>
+  <details><summary>Совместные события</summary>
+   <p>${u.frozen?'В ноябре гости из Роделии прошли под золотым куполом Септарума. Делегацию встретила Калестра Альбарроу-Сол’Астра, великое Солнце города.':'Летом участники DR9 присоединились к кемпингу BUC. Два дня на Альтернии закончились коллекцией самых разных рыб.'}</p>
+   <a class="more" href="#post/103">Хеллоуин · Цепь кошмаров →</a>
+   ${out(tg+'/'+(u.frozen?108:97),u.frozen?'В гостях у Септарума':'Кемпинг на Альтернии','more')}
+  </details>
+  ${out(u.source,'Публикация в «Инфо»','inline')}</div></article>`).join('')}</div>
+  <aside id="pact-contact" class="stripe diplomacy"><div><div class="kicker">Секретарь DR9</div><h2>Жанеля</h2><p>Хочешь предложить союз или обсудить конфликт между кланами? Напиши Жанеле.</p></div><div class="row">${out('https://t.me/softcorebitch',icon('tg')+'Telegram','btn')}${out('https://vk.ru/pivoliza0_o',icon('vk')+'ВКонтакте','btn')}</div></aside>
+  <details class="treaty"><summary>Как договориться о перемирии</summary><p>Расскажи о своём проекте и о том, что вы хотели бы провести вместе. Условия Жанеля обсудит с тобой в личных сообщениях. Особенно рады кланам с похожей тематикой.</p><p>DR9 придерживается мирного подхода и отклоняет предложения от конфликтных кланов. Если проект закроется, договор сохранится в замороженном виде.</p>${out(tg+'/80','Условия из «Инфо»','more')}</details></div>`
+ if(focus)$('#pact-'+focus)?.scrollIntoView()
+}
+function arts(selection){
+ const filters=['Все',...new Set(art.map(p=>p.group))]
+ const current=filters[Number(selection)]||'Все'
+ const items=art.filter(p=>current==='Все'||p.group===current)
+ main.innerHTML=`<div class="wrap inside">
+ ${page('Мастерская','Творчество','Рисунки, поделки и моменты из Pony Town собраны из нашего канала «Творчество». Нажми на работу, чтобы рассмотреть её и пролистать альбом.')}
+ ${creativeLinks()}
+ <div class="filters artFilters">${filters.map((g,i)=>`<a class="btn" aria-pressed="${g===current}" href="#art/${i}">${g}</a>`).join('')}</div>
+ <div class="artGrid">${items.map(p=>{
+  const first=slides.length
+  p.images.forEach((src,i)=>slides.push({src,title:p.title,caption:[p.title,p.author,shortDate(p.date),p.images.length>1?(i+1)+' из '+p.images.length:''].filter(Boolean).join(' · ')}))
+  return `<article><button data-photo="${first}" aria-label="Открыть · ${esc(p.title)}"><div class="artImg"><img loading="lazy" src="${asset(p.images[0])}" alt="${esc(p.title)}">${p.images.length>1?`<span>▧ &nbsp;${p.images.length}</span>`:''}</div><h3>${esc(p.title)}</h3></button><div class="cluster"><span>${esc(p.author)||shortDate(p.date)}</span>${out(p.source,'Пост','inline')}</div></article>`
+ }).join('')}</div>
+ <div class="row joinFoot"><p>Больше работ участников — в канале «Творчество».</p>${out(artChannel,'Смотреть в Telegram','btn')}</div></div>`
+}
+function cinema(){
+ main.innerHTML=`<div class="wrap inside">
+ ${page('Мастерская','Видео участников','Короткие истории и анимации из канала «Творчество». На сайте можно смотреть их без интернета и без звука. Под каждым роликом есть ссылка на оригинал.')}
+ ${creativeLinks()}
+ <div class="filmGrid">${videos.map((v,i)=>`<article class="film"><div class="frame"><button data-film="${i}" aria-label="Смотреть · ${esc(v.title)}"><img src="${asset(v.poster)}" loading="lazy" alt=""><i aria-hidden="true">▶</i><time>0:${String(v.seconds).padStart(2,'0')}</time></button></div>
+ <div class="filmDesc"><span class="kicker">${shortDate(v.date)}</span><h2>${esc(v.title)}</h2>${v.warning?`<p class="warn">${esc(v.warning)}</p>`:''}
+ <div class="cluster"><span>${esc(v.author)||'DR9'}</span>${out(v.source,'Оригинал','inline')}</div></div></article>`).join('')}</div></div>`
+ $$('[data-film]').forEach(btn=>btn.onclick=()=>{
+  const v=videos[Number(btn.dataset.film)]
+  const movie=document.createElement('video')
+  movie.controls=true;movie.playsInline=true;movie.setAttribute('aria-label',v.title)
+  movie.poster=asset(v.poster)
+  movie.onplay=()=>$$('main video').forEach(p=>{if(movie!==p)p.pause()})
+  movie.onerror=()=>{if(movie.isConnected){movie.replaceWith(btn);toast('Не удалось открыть файл. Оригинал есть в канале «Творчество».')}}
+  btn.replaceWith(movie); movie.src=asset(v.src)
+  movie.play().catch(()=>{});movie.focus({preventScroll:true})
+ })
+}
 function showPost(n){
  const [before,spoiler]=n.text.split('Внимание, дальше сюжетная развязка.')
- main.innerHTML=`<div class="wrap inside smallStory"><a class="back" href="#info">← &nbsp; К хронике</a>${page('Инфо &nbsp; / &nbsp; '+fmt(n.date),esc(n.title))}
+ const event=n.id===103
+ const refs=event?[['art/2','Кадры со встреч'],['unions','Наши союзники'],['read/5/8','Что такое Мания']]:n.id===85?[['art','Творчество'],['games','Играть с Кью'],['videos','Видео']]:[['read/6','Рассмотреть форму'],['read/1','Хранители Клятвы'],['ranks','Карта рангов']]
+ main.innerHTML=`<div class="wrap inside smallStory"><a class="back" href="#info">← &nbsp; К хронике</a>${page('Инфо &nbsp; / &nbsp; '+fmt(n.date),event?'Пандемониум. Цепь кошмаров':esc(n.title))}
+ ${event?'<div class="kicker halloween">Хеллоуин &nbsp; ✦ &nbsp; DR9 × BUC × Septa</div>':''}
  <p class="postBody">${esc(before.trim())}</p>
- ${spoiler?`<details class="spoiler"><summary>Показать развязку · спойлер</summary><p>${esc(spoiler.trim())}</p></details>`:''}
- <div class="album">${n.images.map((src,i)=>photo(src,n.title+' · '+(i+1))).join('')}</div>
- <div class="row ctas">${out(tg+'/'+n.id,'Пост в ТГК «Инфо»','btn')}${out(vk,'Сообщество ВК','btn')}${hot([84,85].includes(n.id)?'games':'info',[84,85].includes(n.id)?'Играть с Кью':'Все события')}</div>
+ <div class="album postShots ${event?'caseShots':''}">${n.images.map((src,i)=>photo(src,n.captions?.[i]||n.title,n.captions?.[i]||'')).join('')}</div>
+ ${spoiler?`<details class="spoiler"><summary>Чем закончилось расследование? &nbsp; · &nbsp; Спойлер</summary><p>${esc(spoiler.trim())}</p></details>`:''}
+ <div class="refs">${refs.map(([id,label])=>`<a href="#${id}">${label} →</a>`).join('')}</div>
+ <div class="row ctas">${out(tg+'/'+n.id,'Пост в ТГК «Инфо»','social')}${out(vk,'Сообщество ВК','social')}</div>
  </div>`
 }
 const strip=s=>s.replace(/^[│|✧✦>\s◈]+/,'').replace(/[\s✧✦]+$/,'')
@@ -241,11 +590,15 @@ function tocText(t){
  if(t.includes('РАЗДЕЛ '))return t.split('\n').find(s=>s.includes('РАЗДЕЛ ')).replace(/РАЗДЕЛ (\w+) · /,'$1. ')
  return strip(t).replace(/^〖 *(.+?) *〗/,'$1 ').replace(/\s+/g,' ').trim()
 }
-function readingTools(b){
- return `<div class="readTools"><a class="back" href="#books">← &nbsp; Статьи</a><div class="row">${bookmark(b)}<button id="less" aria-label="Уменьшить шрифт">А−</button><button id="more" aria-label="Увеличить шрифт">А+</button></div></div>`
+function readingTools(b,at,id){
+ return `<div class="readTools"><a class="back" href="#books">← &nbsp; Статьи</a><div class="row"><button id="searchPage" aria-label="Найти в статье" title="Найти в статье" aria-controls="findInside" aria-expanded="false">${icon('lens')}</button>${bookmark(b)}<button id="less" aria-label="Уменьшить шрифт">А−</button><button id="more" aria-label="Увеличить шрифт">А+</button></div>
+ <form hidden id="findInside" role="search"><input type="search" placeholder="В статье" aria-label="Текст в статье" id="needle" autocomplete="off"><span id="hitCount" role="status"></span>
+ <button type="button" aria-label="Предыдущее совпадение" id="hitPrev">↑</button><button type="button" aria-label="Следующее совпадение" id="hitNext">↓</button><button type="button" aria-label="Закрыть поиск" id="hitEnd">×</button></form>
+ ${walkBar(id,b,at)}</div>`
 }
-function article(b,at){
+function article(b,at,id){
  let text='',cards='',steps=[]
+ const extra=b.blocks[0].image===b.art?'':b.art.startsWith('assets/')?`<div class="frontCover album">${photo(b.art,b.title+' · обложка')}</div>`:`<div class="frontCover">${volumeArt(b)}</div>`
  const groups=b.blocks.filter(t=>t.tag==='h2').length
  function endGallery(){if(cards){text+=`<div class="album">${cards}</div>`;cards=''}}
  b.blocks.forEach((t,i)=>{
@@ -254,38 +607,23 @@ function article(b,at){
   const heading=['h2','h3'].includes(t.tag),tid=`id="part${i}"`
   if(heading&&!/[А-ЯA-Zа-яЁё0-9]/.test(t.text))return
   if(/^[━─⌁╍┅╌╭╮╰╯✧\s]+$/.test(t.text))return
-  if(b.id===2){
-   const references={'ЛОР':0,'СЕТТИНГ МИРА':5,'ПРАВИЛА':9,'СТРОЙ':7,'РП-БОЙ':8,'СТЕНД БРОНИ':6,'ИГРОВЫЕ ПРОТОКОЛЫ':4,'СПОСОБЫ ЗАРАБОТКА ЭК':3}
-   const names=Array.from(t.text.matchAll(/〖\s*([^〗]+?)\s*〗/g),m=>m[1]).filter(x=>Object.hasOwn(references,x))
-   if(names.length){
-    text+=`<div class="refs" ${tid}>${names.map(k=>`<a href="#read/${references[k]}">${esc(book(references[k]).title)} →</a>`).join('')}</div>`
-    return
-   }
-   if(t.text.includes('WORM: РАНГИ ГРЕШНИКОВ')){
-    text+=`<div class="refs" ${tid}><a href="#ranks">Ранги Грешников →</a></div>`
-    return
-   }
+  if(t.tag==='links'){
+   text+=`<div class="refs" ${tid}>${t.items.map(r=>`<a href="${esc(r.href)}">${esc(r.label)} →</a>`).join('')}</div>`;return
   }
-  if(t.tag==='p'&&[3,4,8].includes(b.id)){
-   const combatTitle=b.id===8&&/^[❶❷❸❹❺] /.test(t.text)?t.text.slice(2).split(' — ')[0]:null
-   const dest=b.blocks.findIndex((y,j)=>j>i&&['h2','h3'].includes(y.tag)&&(y.text===t.text||(combatTitle&&strip(y.text)===combatTitle)))
-   if(dest>=0){
-    text+=`<a class="jump" ${tid} href="#read/${b.id}/${dest}">${esc(t.text)} →</a>`
-    return
-   }
+  if(t.tag==='table'){
+   text+=`<div class="values" ${tid}><table><thead><tr>${t.columns.map(x=>`<th scope="col">${esc(x)}</th>`).join('')}</tr></thead><tbody>${t.rows.map(row=>`<tr>${row.map(x=>`<td>${esc(x)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;return
+  }
+  if(t.tag==='threshold'){
+   text+=`<div class="threshold" ${tid}>${t.text.split(/ [|+] /).map(q=>`<span>${esc(q)}</span>`).join('')}</div>`;return
   }
   if(b.id===12){
-   const rank=t.text.match(/(?:Грейд|Ранг) ([A-Z]{1,2}1?(?:-[SWPNR])?) «/)
+   const rank=t.text.match(/^(Грейд|Ранг) ([A-Z]{1,2}1?(?:-[SWPNR])?) «/)
    if(rank){
-    const code=rank[1],isCorp=rank[0].startsWith('Грейд')
-    const name=rank[0].split(' «')[0]
-    const cut=t.text.indexOf('. ')
-    const summary=cut>0?t.text.slice(0,cut+1):t.text
-    if(t.text.startsWith('❶'))steps.push({label:name+' · '+t.text.split('«')[1].split('»')[0],i})
+    const code=rank[2],cut=t.text.indexOf('. ')
     const link=org=>`<a href="#ranks/${org}/${code}">${({WH:'Уэстра',VE:'Вексора',CO:'Кора'})[org]} · ${code} →</a>`
-    text+=`<div class="gradeText" ${tid}><h3>${esc(summary)}</h3>
+    text+=`<div class="gradeText" ${tid}><h3>${esc(cut>0?t.text.slice(0,cut):t.text)}</h3>
      ${cut>0?`<p>${esc(t.text.slice(cut+2))}</p>`:''}
-     <div class="refs"><span>Условия и вручение</span>${isCorp?link('WH')+link('VE'):link('CO')}</div></div>`
+     <div class="refs"><span>На карте</span>${rank[1]==='Грейд'?link('WH')+link('VE'):link('CO')}</div></div>`
     return
    }
   }
@@ -293,33 +631,36 @@ function article(b,at){
    text+=`<p class="orgRef" ${tid}>${esc(t.text.replace(/^╰┅ /gm,''))}</p>`
    return
   }
-  if(b.id===2&&t.text.includes('ВСПОМОГАТЕЛЬНЫЕ ВСЕ ССЫЛКИ'))t={...t,text:'Полезные статьи'}
 
   const label=heading?tocText(t.text):''
-  if(heading&&label&&(t.tag==='h2'||groups<6)&&label.length<=160)steps.push({label,i})
+  if(heading&&label&&(t.tag==='h2'||groups<6||b.id===8)&&label.length<=160)steps.push({label,i})
   let tag=t.tag==='ul'?'p':t.tag
   const content=esc(heading&&t.text.includes('РАЗДЕЛ ')?label:heading?strip(t.text):t.text)
   text+=`<${tag} ${tid}>${content}</${tag}>`
+  if(b.id===8&&i===25)text+=duelWidget()
  })
  endGallery()
  let hint=b.id===3?'В старых скриншотах встречается отметка 14+. Сейчас в DR9 принимают с 16 лет.':b.id===2?'Эта памятка пригодится после вступления. Ссылки на внутренние беседы выдаёт команда DR9.':''
  const nextBook=books[(books.indexOf(b)+1)%books.length]
- main.innerHTML=`<div class="readMeter"></div><div class="wrap inside reading">${readingTools(b)}
+ main.innerHTML=`<div class="readMeter"></div><div class="wrap inside reading">${readingTools(b,at,id)}
  <div class="spread">
-  <aside class="chapters"><details ${innerWidth>=900?'open':''}><summary>Оглавление</summary>
+  <aside class="chapters"><details ${innerWidth>=900?'open':''}><summary>Оглавление <span></span></summary>
    <div><button data-scroll="-1">Начало статьи</button>${steps.map(x=>`<button data-scroll="${x.i}">${esc(x.label)}</button>`).join('')}</div></details>
    <a class="more" href="#ranks">Карта рангов →</a>
   </aside>
   <article class="story" id="paper">
    <div class="kicker">${esc(b.group)} &nbsp; / &nbsp; ${duration(b)} чтения</div><h1>${esc(b.title)}</h1>
+   ${extra}
    ${hint?`<p class="hint">${hint}</p>`:''}
-   ${b.id===12?'<a class="btn" href="#ranks">Посмотреть условия на карте рангов →</a>':''}
+
    <section class="prose">${text}</section>
    ${[60,9,2].includes(b.id)?`<div class="writeUs"><h3>Написать о вступлении</h3>${inboxes()}</div>`:''}
    <div class="readNext"><div class="kicker">Дальше</div><a href="#read/${nextBook.id}">${esc(nextBook.title)} →</a></div>
    ${networks()}
   </article>
  </div></div>`
+ initFinder()
+ if(b.id===8)bindDuel()
  let size=Number(get('font',18))
  function font(d){
   size=Math.max(15,Math.min(26,size+d));store('font',size)
@@ -330,14 +671,17 @@ function article(b,at){
  reading={id:b.id,steps,at:-1}
  $$('.chapters button').forEach(btn=>btn.onclick=()=>{
   if(innerWidth<900)$('.chapters details').open=false
+  if(!$('#findInside').hidden)$('#hitEnd').click()
   const i=+btn.dataset.scroll
+  if($('.walkBar')){const same=walks[id].steps.findIndex(([n,k])=>b.id===n&&i===k);location.hash=same>=0?walkLink(id,same):'#read/'+b.id+(i>=0?'/'+i:'');jump(i);return}
   try{history.replaceState(null,'','#read/'+b.id+(i>=0?'/'+i:''))}catch{}
   jump(i)
  })
  if(at!==undefined&&b.blocks[+at])jump(+at)
 }
 function jump(at){
- const target=at<0?$('#paper'):$('#part'+at)
+ if(at<0){window.scrollTo(0,0);return}
+ const target=$('#part'+at)
  if(!target)return
  const token=location.hash
  let touched=false
@@ -347,7 +691,7 @@ function jump(at){
  const align=()=>{if(!touched&&token===location.hash&&target.isConnected)target.scrollIntoView({block:'start'})}
  align()
  if(!matchMedia('(prefers-reduced-motion: reduce)').matches)target.animate([{backgroundColor:'#ae67ff42'},{backgroundColor:'transparent'}],{duration:1300})
- const waiting=$$('.prose img').filter(img=>img.compareDocumentPosition(target)&Node.DOCUMENT_POSITION_FOLLOWING)
+ const waiting=$$('.story img').filter(img=>img.compareDocumentPosition(target)&Node.DOCUMENT_POSITION_FOLLOWING)
  for(const img of waiting)img.loading='eager'
  Promise.allSettled([document.fonts.ready,...waiting.map(img=>img.decode())]).then(()=>requestAnimationFrame(()=>{
   align();for(const k of events)window.removeEventListener(k,stop)
@@ -357,17 +701,30 @@ function progress(){
  frame=0;if(!reading)return
  const article=$('#paper'),prose=$('.prose'),top=article.getBoundingClientRect().top
  $('.readMeter').style.width=Math.min(100,Math.max(0,(innerHeight-top)/Math.max(1,article.offsetHeight)*100))+'%'
+ const edge=$('.chapters summary').getBoundingClientRect().bottom
+ const ceiling=innerWidth<900?edge+34:$('.readTools').getBoundingClientRect().bottom+36
  const blocks=prose.querySelectorAll('[id^=part]')
  let l=0,r=blocks.length-1,at=0
  while(l<=r){
   const n=(l+r)>>1
-  if(blocks[n].getBoundingClientRect().top<=200){at=+blocks[n].id.slice(4);l=n+1}else r=n-1
+  if(blocks[n].getBoundingClientRect().top<=ceiling){at=+blocks[n].id.slice(4);l=n+1}else r=n-1
  }
  if(at===reading.at)return
  reading.at=at
- if(at>0)store('place',{id:reading.id,at})
- const step=reading.steps.filter(x=>x.i<=at).pop()?.i??-1
+ if(at>0){
+  const trail=$('.walkBar [data-walk]')?.dataset.walk
+  const selected=walks[trail]?.steps.find(([n,k])=>n===reading.id&&k===+location.hash.split('/')[2])
+  store('place',selected?{id:reading.id,at:selected[1],trail}:{id:reading.id,at})
+ }
+ const section=reading.steps.filter(x=>x.i<=at).pop()
+ const step=section?.i??-1
+ $('.chapters summary span').textContent=section?' · '+section.label:''
  for(const link of $$('.chapters button'))link.classList.toggle('selected',+link.dataset.scroll===step)
+ const pane=$('.chapters'),active=$('.chapters .selected')
+ if(active&&innerWidth>=900&&pane.querySelector('details').open){
+  const pos=active.offsetTop-pane.scrollTop
+  if(pos<0||pos+active.offsetHeight>pane.clientHeight)pane.scrollTop=active.offsetTop-pane.clientHeight/3
+ }
 }
 addEventListener('scroll',()=>{if(reading&&!frame)frame=requestAnimationFrame(progress)},{passive:true})
 
@@ -404,17 +761,26 @@ $('#hamburger').onclick=()=>pop(!$('#nav').classList.contains('show'))
 $('#player').onclick=()=>pop($('#music').hidden,true)
 $('#mutePanel').onclick=()=>pop(false)
 function render(reset=true){
- pop(false);guestRanks.destroy();arcade9.destroy()
+ pop(false);guestRanks.destroy();arcade9.destroy();$$('main video').forEach(v=>v.pause())
  for(const d of $$('dialog[open]'))d.close()
  slides=[];reading=null
- const [id,a,b]=location.hash.slice(1).split('/')
- const path=({read:'books',post:'info'})[id]||id||'home'
+ let [id,a,b,walk]=location.hash.slice(1).split('/')
+ if(id==='post'&&['71','75'].includes(a))id='unions'
+ const isPin=id==='post'&&pinnedPages.some(([n])=>n===a)
+ if(id==='post'&&a==='98')a='103'
+ if(id==='post'&&!isPin&&!entry(a))id='info'
+ const path=isPin?'guide':({read:'books',post:'info',videos:'art'})[id]||id||'home'
  $$('.top a').forEach(el=>{if(el.hash==='#'+path)el.setAttribute('aria-current','page');else el.removeAttribute('aria-current')})
  if(reset)window.scrollTo(0,0)
- if(id==='read'&&book(a))article(book(a),b)
+ if(id==='read'&&book(a))article(book(a),b,walk)
  else if(id==='books')catalog()
  else if(id==='post'&&entry(a))showPost(entry(a))
- else if(id==='info')info()
+ else if(isPin)pinnedPost(a)
+ else if(id==='guide')fieldGuide()
+ else if(id==='info')info(a)
+ else if(id==='unions')relations(['71','75','contact'].includes(a)?a:null)
+ else if(id==='art')arts(a)
+ else if(id==='videos')cinema()
  else if(id==='ranks')ranks(a,b)
  else if(id==='games')games()
  else if(id==='join')join()
@@ -431,10 +797,18 @@ document.addEventListener('click',e=>{
  if(target.closest('.cross'))target.closest('dialog').close()
  if(target.closest('[data-intro]'))window.intro9()
  if(target.closest('[data-hunt]'))showHunt()
+ if(target.closest('[data-portrait]'))openPortrait()
+ const trail=target.closest('[data-walk]')
+ if(trail)openGuide(trail.dataset.walk,Number(trail.dataset.step??-1))
+ const quiz=target.closest('[data-quiz]')
+ if(quiz)openGuide(quiz.dataset.quiz,-1,true)
+ const toc=$('.chapters details')
+ if(toc?.open&&innerWidth<900&&!target.closest('.chapters'))toc.open=false
  const anchor=target.closest('a')
  if(anchor?.hash&&anchor.getAttribute('href').startsWith('#')){
+  if($('#path9')?.open)$('#path9').close()
   if($('#hunt').open)$('#hunt').close()
-  if(location.hash===anchor.hash){e.preventDefault();if(anchor.matches('.jump'))jump(+anchor.hash.split('/').pop());else scrollTo(0,0)}
+  if(location.hash===anchor.hash){e.preventDefault();if(/^#read\/\d+\/\d+/.test(anchor.hash))jump(+anchor.hash.split('/')[2]);else scrollTo(0,0)}
  }
  const mask=target.closest('[data-catch]')
  if(mask){
@@ -455,7 +829,7 @@ document.addEventListener('click',e=>{
  if(img)showSlide(+img.dataset.photo)
 })
 addEventListener('keydown',e=>{
- if(e.key==='Escape')pop(false)
+ if(e.key==='Escape'){pop(false);if(innerWidth<900&&$('.chapters details'))$('.chapters details').open=false}
  if($('#light').open&&['ArrowRight','ArrowLeft'].includes(e.key))showSlide(slideIndex+(e.key==='ArrowRight'?1:-1))
 })
 addEventListener('hashchange',()=>render())
@@ -465,9 +839,16 @@ render()
 if(location.protocol==='file:'||window.embedded9)$('#cacheState').textContent='Локальная версия'
 else if(!personal&&'serviceWorker'in navigator&&window.isSecureContext&&(location.hostname.endsWith('.github.io')||location.hostname==='localhost')){
  const label=$('#cacheState')
+ const hadCache=!!navigator.serviceWorker.controller
+ if(hadCache)navigator.serviceWorker.addEventListener('controllerchange',()=>{
+  const refresh=document.createElement('button')
+  refresh.className='plain';refresh.textContent='Обновить сайт'
+  refresh.onclick=()=>location.reload()
+  label.replaceChildren('Доступна новая версия · ',refresh)
+ },{once:true})
  label.textContent='Сохраняем для чтения без сети…'
  const fallback=()=>{label.textContent='Для чтения без сети скачай ZIP проекта'}
- navigator.serviceWorker.register('./offline.js').then(reg=>{
+ navigator.serviceWorker.register('./offline.js',{updateViaCache:'none'}).then(reg=>{
   if(reg.installing)reg.installing.addEventListener('statechange',e=>{if(e.target.state==='redundant'&&!reg.active)fallback()})
   return navigator.serviceWorker.ready
  }).then(()=>{label.textContent='Доступно без сети'}).catch(fallback)

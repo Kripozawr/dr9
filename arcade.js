@@ -7,34 +7,40 @@ const lowMotion=()=>matchMedia('(prefers-reduced-motion: reduce)').matches
 const sprite=()=>window.kyu9.sprite()
 // Each stretch has five numbered gates. Spawning depends on the gate, not viewport width.
 const sectors={
- orbit:[
- ['Кольцо света','Касание меняет направление. Когда таймер в центре дойдёт до нуля, останься на голубой дуге.'],
- ['Двойная волна','На кольце сразу две красные дуги. Решай, где развернуться, пока волна далеко.'],
- ['Дрейф','Красная дуга скользит. Оставляй запас до её края.'],
- ['Два полюса','Выбирай ближайший просвет между движущимися дугами.'],
- ['Затмение','Две или три дуги. Следи за обратным отсчётом в центре.']
- ],
- shift:[
- ['Потоки света','Нажми, чтобы сменить дорожку. Лети через бирюзовые кольца, избегай красных мин.'],
- ['Тесный строй','Мины встречаются парами. Следи за следующей меткой.'],
- ['Прилив','Дорожки идут волной. Взмах переносит Кью между ними.'],
- ['Перехват','Мины меняют дорожку. Стрелка показывает, где окажется мина, кольцо — безопасный путь.'],
- ['Шторм','Смотри на два кольца вперёд и перелетай между ними заранее.']
- ],
  jump:[
- ['Малиновый проспект','Прыгай касанием или пробелом. Лови момент, когда загорается метка на крыше.'],
- ['Мосты VEXORA','Широкие крыши отмечены двойной стрелкой. Удерживай прыжок над ними.'],
- ['Дозор C.O.R.A.','Розового дрона перепрыгни. Под красным пройди низом, без прыжка.'],
- ['Лифты Роделии','Платформы движутся вверх и вниз. Перелетай их с запасом высоты.'],
- ['Смена караула','Мосты, патрули и лифты чередуются. Отпускай прыжок, чтобы быстрее снизиться.']
+ ['Вход в парк','Нажми у розовой стрелки, чтобы перепрыгнуть шипы. Лови звёзды над ними.'],
+ ['Розарий','Зажми прыжок над широкой клумбой. Отпусти, чтобы быстрее опуститься.'],
+ ['Фонари','Под высоким шипом лети без прыжка. Над низким ищи звезду.'],
+ ['Живые изгороди','Шипы растут и опускаются. Смотри на высоту звезды над ними.'],
+ ['Полночь','Клумбы и висячие шипы сменяют друг друга. Отпускай прыжок перед низким проходом.']
  ],
  fly:[
- ['Лунный коридор','Касание или пробел — один взмах. Держи Кью в просветах между башнями.'],
- ['Орбитальные ворота','Просветы движутся вверх и вниз. Следи за голубыми огнями по краям.'],
- ['Воздушные реки','Ветер меняет скорость падения. В синем потоке взмахивай реже, в розовом — чаще.'],
- ['Створки шлюза','Ворота с золотым краем сжимаются. Держись ближе к середине просвета.'],
- ['Верхний город','Ветер, подвижные ворота и шлюзы сменяют друг друга. Смотри на следующий проход.']
+ ['Первый просвет','Каждое нажатие даёт взмах. Лети сквозь разломы и лови звёзды в центре.'],
+ ['Плавучие скалы','Скалы движутся. Следи за звездой в просвете, чтобы выбрать высоту.'],
+ ['Ветер','Стрелки показывают ветер. В потоке вверх взмахивай реже, в нисходящем чаще.'],
+ ['Створки','Края разломов сближаются. Держись в центре, пока створки не разошлись.'],
+ ['По ту сторону','За подвижными скалами снова появится ветер. Следи за стрелками.']
+ ],
+ orbit:[
+ ['Тень луны','Нажми для разворота. К концу отсчёта окажись у звезды или на светлой дуге.'],
+ ['Два полюса','На кольце две опасные зоны. Выбирай ближайшую звезду.'],
+ ['Дрейф','Звезда и шипы скользят по кругу. Подлетай к звезде с той стороны, куда она движется.'],
+ ['Лунная дорожка','Шипы движутся вместе со звёздами. Разворачивайся раньше, если летишь навстречу.'],
+ ['Парад звёзд','Встречай волну на любой звезде. Если не успеваешь, оставайся между шипами.']
+ ],
+ shift:[
+ ['Первые нити','Нажми, чтобы сменить нить. Лови звёзды и уклоняйся от шипов.'],
+ ['Парные узлы','Шипы встречаются парами. Перелетай на соседнюю нить сразу после первой звезды.'],
+ ['Рябь','Нити идут волнами. Кью повторяет их движение. Нажимай только для смены нити.'],
+ ['Переплетение','Шипы меняют нить. Звезда всегда показывает безопасный путь.'],
+ ['Клубок','Смотри на две звезды вперёд. Иногда можно собрать сразу две без перелёта.']
  ]
+}
+const goals={
+ jump:['Зажги фонари в парке','Укрась аллею звёздами','Зажги весь сад'],
+ fly:['Собери свет для Кью','Освети путь через разлом','Зажги звёздную тропу'],
+ orbit:['Верни луне её звёзды','Собери лунный венец','Зажги созвездие Кью'],
+ shift:['Сплети звёздную нить','Укрась крылья Кью','Сплети хвост кометы']
 }
 const sectorOf=score=>Math.min(4,Math.floor(score/5))
 const printNumber=n=>String(n).padStart(2,'0')
@@ -53,13 +59,23 @@ function seeded(seed){
  return ()=>{seed=seed*16807%2147483647;return seed/2147483647}
 }
 const el=(p,t,cls,v)=>{const a=document.createElement(t);a.className=cls;a.textContent=v;p.append(a);return a}
-// Save one number per route. Local files and private tabs can disable storage.
-const routes={jump:'По крышам',fly:'Между башнями',orbit:'На орбите',shift:'Два потока'}
+// Store only the best score and star count per route. Local files and private tabs can disable storage.
+const routes={jump:'Сад Мании',fly:'Разлом',orbit:'Затмение',shift:'Две нити'}
+const icons={
+ jump:'M12 22V15M12 15Q4 14 3 6L8 9L12 2L16 9L21 6Q20 14 12 15ZM12 21L5 17M12 21L19 17',
+ fly:'M3 2L6 10L10 6L11 2M21 22L18 14L14 18L13 22M3 18Q10 10 20 7M15 5L21 7L18 12',
+ orbit:'M12 4A8 8 0 1 1 11.99 4M5 11Q-5 24 13 14Q27 5 19 6M4 2V8M1 5H7',
+ shift:'M2 7Q6 1 12 7T22 7M2 17Q6 11 12 17T22 17M16 2V6M14 4H18'
+}
+const symbol=d=>'<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.55" aria-hidden="true"><path d="'+d+'"/></svg>'
+const starBest={jump:0,fly:0,orbit:0,shift:0}
 const best9={jump:0,fly:0,orbit:0,shift:0}
 const key=id=>'dr9.kyu.v1.'+id
 let durable=true
 function readBest(id){
  try{
+  const total=Number(localStorage.getItem(key(id)+'.stars'))
+  if(Number.isSafeInteger(total)&&total>=0)starBest[id]=Math.max(total,starBest[id])
   const n=Number(localStorage.getItem(key(id)))
   if(Number.isSafeInteger(n)&&n>=0)best9[id]=Math.max(n,best9[id])
  }catch{durable=false}
@@ -81,21 +97,25 @@ function mount(container){
   <div class="a9hero">
    <div class="a9choices" role="group" aria-label="Маршруты Кью"></div>
   </div>
-  <div class="a9body">
-   <div class="a9main"><div class="a9panel a9game">
+  <div class="a9panel a9game">
     <div class="a9hud">
+     <div class="a9route">
+      <span class="a9label" data-sector></span><strong data-street></strong>
+     </div>
+     <div class="a9quest">
+      <span data-goal></span><strong>✦ <span data-stars></span></strong>
+     </div>
      <div class="a9metric"><span class="a9label">Счёт</span><strong data-score>0</strong></div>
-     <div class="a9metric"><span class="a9label">Рекорд</span><strong data-best>—</strong></div>
+     <div class="a9metric best"><span class="a9label">Рекорд</span><strong data-best>0</strong></div>
+     <div class="a9combo" title="Три звезды подряд дают щит">
+      <span data-streak role="img"><i>✦</i><i>✦</i><i>✦</i></span><span data-shield title="Щит"></span>
+     </div>
      <div class="a9actions">
-      <button class="a9btn" data-pause type="button">Пауза</button>
+      <button class="a9btn" data-pause type="button" aria-label="Пауза" title="Пауза"><span>Пауза</span></button>
       <button class="a9btn" data-wide type="button" aria-label="Развернуть игру" aria-pressed="false" title="Развернуть игру">
-       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="18" height="18" aria-hidden="true"><path d="M4 10V4h6m4 0h6v6M4 14v6h6m4 0h6v-6"/></svg>
+       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-width="2" width="18" height="18" aria-hidden="true"><path d="M4 10V4h6m4 0h6v6M4 14v6h6m4 0h6v-6"/></svg>
       </button>
      </div>
-    </div>
-    <div class="a9route">
-     <div><span class="a9label" data-sector></span><strong data-street></strong></div>
-     <span data-shield>◇ Щит</span>
     </div>
     <div class="a9progress" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
     <div class="a9screen" tabindex="0" role="button" aria-label="Игровое поле. Нажми для взлёта.">
@@ -105,21 +125,17 @@ function mount(container){
     <div class="a9bar"><p class="a9tip" aria-live="polite"></p><button class="a9btn a9hot" type="button" data-play>Играть</button></div>
    </div>
    <p class="a9notice" role="status"></p>
-   <details class="a9panel a9guide"><summary>Уровни и подсказки</summary><div data-map></div>
-    <p class="a9desc">Каждые пять препятствий открывают новый уровень. На пятом уровне можно лететь до любого рекорда.</p>
-    <p class="a9desc">Золотой ромб даёт щит на одно столкновение. У Кью может быть только один щит.</p>
-    <p class="a9desc">Для управления касайся игрового поля или нажимай пробел. Клавиша P ставит полёт на паузу.</p>
+   <details class="a9panel a9guide"><summary>Уровни и подсказки <span data-level></span></summary>
+    <div data-map></div>
+    <p class="a9desc">Каждые пять очков открывают новый уровень. На пятом можно лететь до любого рекорда.</p>
+    <p class="a9desc">Проведи Кью точно через белую звезду. Три звезды подряд дают щит на одно столкновение. У Кью может быть только один щит.</p>
+    <p class="a9desc">У каждой игры есть своя цель. Собери нужное число звёзд за один полёт. В следующем полёте тебя ждёт новая цель. <span data-history></span></p>
+    <p class="a9desc">Касайся игрового поля или нажимай пробел. Клавиша P ставит полёт на паузу.</p>
+    <p class="a9desc" data-local></p>
    </details>
-   </div>
-   <aside class="a9board a9panel">
-    <div class="a9label">DR9 &nbsp; / &nbsp; Кью</div>
-    <h2 class="a9title">Твои рекорды</h2><div data-rows></div>
-    <div class="a9foot"><div class="a9label" data-level></div><p class="a9desc"></p></div>
-   </aside>
-  </div>
  </section>`
  const root=$(container,'.a9'),q=sel=>$(root,sel),field=q('.a9screen'),canvas=q('canvas'),c=canvas.getContext('2d')
- const board=q('[data-rows]'),pauseBtn=q('[data-pause]'),playBtn=q('[data-play]'),info=q('.a9notice')
+ const pauseBtn=q('[data-pause]'),playBtn=q('[data-play]'),info=q('.a9notice')
  const overlay=q('.a9overlay')
  const H=370,ground=H-41,rest=ground-36,wide=q('[data-wide]'),progress=q('.a9progress')
  const radius=14
@@ -131,35 +147,74 @@ function mount(container){
  const valid=()=>alive&&root.isConnected
  const reduced=lowMotion()
  const items={}
- for(const [i,[id,name]] of Object.entries(routes).entries()){
+ for(const [id,name] of Object.entries(routes)){
   const b=el(q('.a9choices'),'button','a9btn','');b.type='button';b.dataset.g=id
-  el(b,'b','',printNumber(i+1));el(b,'span','',name)
-  const item=el(board,'div','a9item','')
-  el(item,'i','',printNumber(i+1));el(item,'span','',name)
-  const result=el(item,'b','','')
-  const progress=el(item,'div','a9road','')
-  for(let j=0;j<5;j++)el(progress,'i','','')
-  items[id]={item,result,progress}
+  b.innerHTML=symbol(icons[id])
+  el(b,'span','',name)
+  const result=el(b,'b','a9pb','')
+  items[id]={b,result,name}
+ }
+ const goalBadge=q('[data-stars]'),goalName=q('[data-goal]'),goalDots=q('[data-streak]')
+ let stars=0,streak=0,runGoal=3,completed=false,bestStreak=0,spark=0
+ function newGoal(){
+  stars=streak=bestStreak=spark=0;completed=false
+  const best=starBest[kind]||0
+  runGoal=best<3?3:best<7?7:best<12?12:best+1
+  goalName.textContent=runGoal>12?'Побей свой рекорд звёзд':goals[kind][[3,7,12].indexOf(runGoal)]
+  q('[data-history]').textContent=best?'Рекорд звёзд за полёт — '+best+' ✦.':'Собери '+runGoal+' звезды за один полёт.'
+  refreshGoal()
+ }
+ function refreshGoal(){
+  goalBadge.textContent=stars+(completed?' ✓':' / '+runGoal)
+  goalDots.setAttribute('aria-label','Звёзд подряд — '+streak)
+  root.classList.toggle('has-prize',completed)
+  ;[...goalDots.children].forEach((el,i)=>el.classList.toggle('lit',shield||i<streak%3))
+ }
+ function point(perfect,px,py){
+  score++;saveBest(kind,score)
+  if(perfect){
+   stars++;streak++;bestStreak=Math.max(streak,bestStreak);spark=.72
+   if(stars>starBest[kind]){
+    starBest[kind]=stars
+    try{localStorage.setItem(key(kind)+'.stars',String(stars))}catch{durable=false}
+   }
+   if(!reduced){
+    for(let i=0;i<14;i++){
+     const a=TAU*i/14,u=42+Math.random()*106
+     dust.push({x:px,y:py,vx:Math.cos(a)*u,vy:Math.sin(a)*u,life:.56,col:i%2?'#ff3bac':'#fff4ff'})
+    }
+   }
+   const newShield=streak%3===0&&!shield
+   if(newShield){shield=true;showShield();announce('✦ × '+streak+'   Щит получен')}
+   else if(streak>1){announce('Идеально  ✦ × '+streak);flash=.7}
+   else{announce('Звезда  +1');flash=.5}
+   if(stars===runGoal){
+    completed=true
+    goalName.textContent='Цель выполнена'
+    announce('Цель выполнена!'+(newShield?'   + Щит':''));flash=1.5
+   }
+  }else if(streak){streak=0}
+  refreshGoal();records();route()
  }
  function records(){
   let open=0
-  for(const [id,{item,result,progress}] of Object.entries(items)){
-   item.classList.toggle('chosen',id===kind)
-   result.textContent=String(best9[id])
-   const count=sectorOf(best9[id])+1
-   open+=count
-   progress.setAttribute('aria-label','Открыто уровней '+count+' из 5')
-   progress.setAttribute('role','img')
-   ;[...progress.children].forEach((el,i)=>el.classList.toggle('active',i<count))
+  for(const [id,{b,result,name}] of Object.entries(items)){
+   const n=best9[id]
+   result.textContent=n||''
+   b.title=name+' · Рекорд '+n
+   b.setAttribute('aria-label',b.title)
+   open+=sectorOf(n)+1
   }
-  q('[data-level]').textContent='Уровни · '+open+' / 20'
-  q('.a9foot .a9desc').textContent=durable?'Рекорды сохраняются в этом браузере.':'Браузер запретил сохранение. Рекорды останутся до обновления страницы.'
+  q('[data-level]').textContent='Открыто '+open+' / 20'
+  q('[data-local]').textContent=durable?'Рекорды сохраняются отдельно для каждого маршрута в этом браузере.':'Браузер запретил сохранение. Рекорды останутся до обновления страницы.'
  }
  function showShield(){
   const badge=q('[data-shield]')
   badge.classList.toggle('charged',shield)
-  badge.textContent=shield?'◆ Щит':'◇ Щит'
-  badge.title=shield?'Защищает от одного столкновения':'Поймай золотой ромб для защиты'
+  badge.setAttribute('role','img')
+  badge.innerHTML=symbol('M12 2L20 5V11Q20 18 12 22Q4 18 4 11V5ZM12 7V16M8 11H16')
+  badge.setAttribute('aria-label',shield?'Щит активен':'Щита нет')
+  badge.title=shield?'Защищает от одного столкновения':'Собери три звезды подряд'
  }
  function announce(text){flair=text;flash=1.15}
  function route(){
@@ -171,7 +226,7 @@ function mount(container){
    q('[data-street]').textContent=name
    q('.a9tip').textContent=tip
    root.querySelectorAll('.a9step').forEach((el,i)=>el.classList.toggle('current',i===sector))
-   if(mode==='run'&&score){announce('УРОВЕНЬ '+printNumber(sector+1));flash=.54}
+   if(mode==='run'&&score&&!(stars===runGoal&&flash>1.3)){announce('Уровень '+(sector+1)+' · '+name);flash=1.1}
   }
   ;[...progress.children].forEach((el,i)=>el.classList.toggle('done',i<score%5||sector===4))
   q('[data-score]').textContent=String(score)
@@ -181,51 +236,166 @@ function mount(container){
   const running=mode==='run',paused=mode==='pause',done=mode==='over'
   overlay.hidden=!paused&&!done
   q('.a9overlay b').textContent=paused?'Пауза':score>startBest?'Новый рекорд!':'Полёт завершён'
-  q('.a9overlay span').textContent=paused?'Нажми для продолжения':'Счёт '+score+'   /   Рекорд '+best9[kind]
+  q('.a9overlay span').textContent=paused?'Нажми для продолжения':'Счёт '+score+'   /   ✦ '+stars+'   /   Серия '+bestStreak
   q('.a9overlay em').textContent=paused?sectors[kind][sector][1]:finishNote
   pauseBtn.disabled=!running&&!paused
-  pauseBtn.textContent=paused?'Продолжить':'Пауза'
+  root.dataset.phase=mode
+  const pauseLabel=paused?'Продолжить':'Пауза'
+  pauseBtn.title=pauseLabel
+  pauseBtn.setAttribute('aria-label',pauseLabel)
+  pauseBtn.innerHTML=symbol(paused?'M6 4L20 12L6 20Z':'M8 5V19M16 5V19')+'<span>'+pauseLabel+'</span>'
   playBtn.textContent=paused?'Продолжить':running?({fly:'Взмах',jump:'Прыжок',orbit:'Разворот',shift:'Смена'})[kind]:done?'Ещё раз':'Играть'
+  playBtn.dataset.icon=paused||mode==='idle'?'play':done?'retry':'move'
   field.setAttribute('aria-label','Игровое поле. '+playBtn.textContent)
   route();showShield()
  }
- function stage(){
-  const moonX=w*.57,moonY=118,rand=seeded(951)
-  sky=document.createElement('canvas');sky.width=w;sky.height=H
-  const p=sky.getContext('2d'),g=p.createLinearGradient(0,0,0,H)
-  for(const [i,col] of (fly?['#080833','#251879','#407dba','#e487cf']:['#100825','#441456','#af337b','#ff967e']).entries())g.addColorStop(i/3,col)
-  p.fillStyle=g;p.fillRect(0,0,w,H)
-  const acc=fly?'#83eaff':'#ff73cd'
-  glow(p,moonX,moonY,206,acc+'96')
-  for(let i=0;i<145;i++){
-   let x=rand()*w,y=rand()*245
-   if(i%18===0)star(p,x,y,2+rand()*2,'#d7eaff')
-   else{p.fillStyle='#eddbffbc';p.fillRect(x,y,1.5,1.5)}
-  }
-  p.save();p.beginPath();p.arc(moonX,moonY,68,0,TAU);p.clip()
-  const sg=p.createLinearGradient(0,moonY-70,0,moonY+70)
-  sg.addColorStop(0,fly?'#dafeff':'#ffe6c4');sg.addColorStop(.5,acc);sg.addColorStop(1,fly?'#915fea':'#ed3ba5')
-  p.fillStyle=sg;p.fillRect(moonX-70,moonY-70,140,140)
-  for(let i=0;i<17;i++){p.fillStyle='#26145c88';p.fillRect(moonX-70,moonY-22+i*5.7,140,i*.18)}
-  p.restore()
-  if(fly)disc(p,moonX+21,moonY-16,56,'#30186cf5')
-  for(let i=0;i<3;i++){p.beginPath();p.ellipse(moonX,moonY,120+i*10,26+i*4,-.37,0,TAU);p.strokeStyle=i>0?acc+'90':'#fff4f4bb';p.lineWidth=.85;p.stroke()}
-  star(p,moonX+110,moonY-44,7,'#fff')
-  for(let i=0;i<52;i++){p.fillStyle='#ffd2f51a';p.fillRect(rand()*w,100+rand()*120,25+rand()*115,1+rand()*4)}
-  layers=[]
-  for(let k=0;k<3;k++){
-   let layer=document.createElement('canvas');layer.width=Math.max(w,650);layer.height=H;const z=layer.getContext('2d')
-   const shade=(fly?['#24165b88','#20144ccd','#0c0b27']:['#46155280','#290f47ca','#120c29'])[k]
-   for(let i=0;i<layer.width;){
-    const t=Math.floor(182+rand()*85+k*38),size=10+Math.floor(rand()*45)
-    z.fillStyle=shade;z.fillRect(i,t,size,H-t);z.fillRect(i+4,t-8,size*.5,8)
-    if(rand()>.55){let h=t-rand()*50-12;z.fillRect(i+7,h,1.6,t-h);z.fillStyle=acc;z.fillRect(i+6,h-2,3.8,3)}
-    z.fillStyle='#09032466';z.fillRect(i+size*.7,t,size*.3,H-t)
-    z.fillStyle=acc+'66';z.fillRect(i,t,size,1)
-    for(let b=t+6;b<H;b+=6)for(let a=i+4;a<i+size-3;a+=6)if(rand()>.64){z.fillStyle=rand()>.8?'#ffd4fd94':acc+'6b';z.fillRect(a,b,3,2)}
-    i+=size+1
+ // Build each night scene once. The contours and stars are separate from the
+ // physics, so a change of window size never changes the time to the next beat.
+ function plate(width=w){
+  const sheet=document.createElement('canvas')
+  sheet.width=width;sheet.height=H
+  return sheet.getContext('2d')
+ }
+ function poly(ctx,fill,...coords){
+  ctx.fillStyle=fill;ctx.beginPath()
+  for(let i=0;i<coords.length;i+=2)ctx.lineTo(coords[i],coords[i+1])
+  ctx.closePath();ctx.fill()
+ }
+ function stitch(ctx,px,py,scale,data,palette){
+  ctx.save();ctx.translate(Math.round(px),Math.round(py));ctx.scale(scale,scale)
+  data.forEach((s,j)=>{
+   for(let i=0;i<s.length;i++){
+    const ink=palette[s[i]]
+    if(ink){ctx.fillStyle=ink;ctx.fillRect(i,j,1,1)}
    }
-   layers.push(layer)
+  })
+  ctx.restore()
+ }
+ // Ink-like, tapered interference bands. Different bend profiles for the four routes.
+ function ripple(ctx,pass){
+  const orbit=kind==='orbit',shift=kind==='shift',jump=kind==='jump'
+  ctx.save();ctx.scale(w/1040,1)
+  if(pass===1){ctx.translate(1040,370);ctx.scale(-1,-1)}
+  const steps=48
+  for(let i=0;i<steps;i++){
+   const k=i/(steps-1),a=Math.pow((Math.sin(k*27+.5)+1)*.5,2)
+   ctx.beginPath()
+   for(let t=-14;t<1060;t+=4){
+    const u=t/1040
+    const base=jump?165-115*u:orbit?38+144*u:shift?12+30*u:180-145*u
+    let x1=t,y1=base
+    if(shift){
+     y1+=Math.sin(u*11+2*k)*32+Math.cos(u*6+k*2)*18+60*k
+    }else{
+     const sw=orbit?2.54:jump?1.38:2.05
+     x1=t+Math.sin(k*2.7+u*17)*sw*34+Math.sin(u*10+k*1.7)*sw*30
+     y1+=Math.sin(k*2.74+u*13)*sw*38+Math.sin(u*16+k)*sw*23+(k-.22)*95
+    }
+    ctx.lineTo(x1,y1)
+   }
+   ctx.lineWidth=i%8===0?2.2:.88
+   ctx.globalAlpha=(.16+.43*a)*Math.pow(Math.sin(Math.PI*k),.7)*(pass?.58:1)
+   ctx.strokeStyle=i%8===0?'#7521e6':i%4?'#5c0ba1':'#a421ec';ctx.stroke()
+  }
+  ctx.restore()
+ }
+ function lamp(ctx,x,h){
+  const y=ground-h
+  ctx.fillStyle='#0a0417';ctx.fillRect(x-4,y+12,8,h)
+  ctx.fillStyle='#522470';ctx.fillRect(x-3,y+12,1,h)
+  glow(ctx,x,y,53,'#bf41f289')
+  stitch(ctx,x-13,y-26,2,[
+   '......4......','......3......','.....111.....','....12121....',
+   '...1212121...','..121222121..','.12122222121.','1222222222221',
+   '.11111111111.','..133333331..','..123454321..','..123454321..',
+   '..123454321..','...1345431...','...1234321...','...1111111...',
+   '....12221....','.....131.....','....12221....'
+  ],{1:'#100822',2:'#542078',3:'#ae47bd',4:'#ffa2eb',5:'#ffdcff'})
+  star(ctx,x,y-27,3.8,'#ce9afb')
+  for(let k=0;k<4;k++){
+   ctx.fillStyle=k%2?'#10071f':'#33124e';ctx.fillRect(x-7-2*k,ground-6*(4-k),14+4*k,6)
+  }
+ }
+ function grove(){
+  const f=plate(576)
+  for(let i=0;i<576;i+=12){
+   const t=Math.sin(i/50)+Math.sin(i/17),top=ground-55+t*5
+   f.fillStyle='#190931';f.fillRect(i,top,3,ground-top)
+   poly(f,'#351351',i+1,top-12,i+5,top-4,i+1,top,i-2,top-4)
+  }
+  for(const a of [28,44,47]){
+   f.fillStyle='#200d36';f.fillRect(0,ground-a,576,2)
+  }
+  lamp(f,48,148);lamp(f,336,148)
+  for(let i=0;i<576;i+=6){
+   f.fillStyle='#190630'
+   f.fillRect(i,ground-14+Math.sin(i*.7)*5,6,24)
+   f.fillStyle='#34135b';f.fillRect(i,ground-14+Math.sin(i*.7)*5,4,3)
+  }
+  return f.canvas
+ }
+ function stage(){
+  const f=plate(),rand=seeded(({jump:67,fly:95,shift:143,orbit:49})[kind]),jump=kind==='jump'
+  f.fillStyle='#050309';f.fillRect(0,0,w,H)
+  ripple(f,0);ripple(f,1)
+  if(jump){
+   // Silhouettes of Pandemonium, far across the water.
+   for(let a=-10;a<w;){
+    const d=10+Math.floor(rand()*20),h=Math.floor(26+rand()*65+Math.cos(a/44)*19),top=ground-40-h
+    f.fillStyle='#120921';f.fillRect(a,top,d,ground-top)
+    if(rand()>.6){f.fillRect(a+2,top-6,d*.6,7);f.fillRect(a+6,top-26,1,22)}
+    f.fillStyle='#49265a'
+    for(let b=top+4;b<ground-65;b+=7)for(let k=a+3;k<a+d-2;k+=5)if(rand()>.85)f.fillRect(k,b,2,3)
+    a+=d
+   }
+  }
+  for(let i=0;i<w*.37;i++){
+   const px=Math.floor(rand()*w),py=Math.floor(rand()*H)
+   if(i%27===0)star(f,px,py,rand()*5+2,i%2?'#ab52e5':'#e4beff')
+   else{f.fillStyle=i%4?'#e7c7ff60':'#9764cd';f.fillRect(px,py,i%7?1:2,i%7?1:2)}
+  }
+  if(jump||fly){
+   const cx=w*(jump?.71:.37),cy=jump?86:135,r=clamp(w*.053,27,54)
+   f.save();f.translate(cx,cy);f.rotate(-.27)
+   for(let i=0;i<8;i++){
+    f.beginPath();f.ellipse(0,0,r*(2.54+i*.12),r*(.43+.075*i),0,0,TAU)
+    f.strokeStyle=jump?'#9944da6b':'#6d38be67';f.lineWidth=1;f.stroke()
+   }
+   f.restore()
+   star(f,cx-r*1.8,cy+r*.35,r*.26,'#6727ba')
+   star(f,cx+r*.62,cy-r*.2,r*.91,jump?'#9924bd':'#6119a2')
+   star(f,cx+r*.62,cy-r*.2,r*.48,'#150525')
+   star(f,cx-r*.55,cy+r*.31,r*.29,'#c661df')
+  }
+  // Restrained print grain and pixel glints are baked in, never animated noise.
+  for(let i=0;i<w*32;i++){
+   f.fillStyle=i%2?'#d190ff09':'#0501123d'
+   f.fillRect(Math.floor(rand()*w),Math.floor(rand()*H),2,1)
+  }
+  sky=f.canvas
+  layers=jump?[grove()]:[]
+ }
+ function background(){
+  c.drawImage(sky,0,0)
+  for(let j=0;j<w/70;j++){
+   const a=j*1.27+clock*1.7
+   const px=(j*183+36-(distance*.066+clock*1.65)%w+w)%w,py=22+(j*73)%323
+   star(c,px,py,Math.pow(.5+.5*Math.cos(a),3)*4+.8,j%4?'#dcbfff':'#eb4ac0')
+  }
+  if(layers.length){
+   const f=layers[0],off=(distance*.45+clock*2.6)%f.width
+   for(let i=-off;i<w;i+=f.width){
+    c.drawImage(f,i,0)
+    if(stars)for(let k=0;k<2;k++){
+     const px=i+48+k*288,py=ground-148
+     glow(c,px,py,36+spark*25,completed?'#ff0676e6':'#ff0996a8')
+     star(c,px,py,3.8+spark*4,'#ffe9fe')
+     if(stars>1)for(let t=0;t<Math.min(stars,5);t++){
+      const a=clock+t*TAU/5
+      star(c,px+Math.cos(a)*21,py+Math.sin(a)*8,1.9,'#ffd7fa')
+     }
+    }
+   }
   }
  }
  function measure(){
@@ -236,107 +406,10 @@ function mount(container){
   for(let o of obstacles)o.x+=newX-x
   for(let p of dust)p.x+=newX-x
   w=newW;x=newX;c.setTransform(canvas.width/w,0,0,canvas.height/H,0,0)
-  stage();if(mode==='idle')reset();paint()
+  stage();if(mode==='idle'){reset();route()}paint()
  }
- function pillar(a,b,width,h,flip=false,accent){
-  c.save();c.translate(a,b);if(flip)c.scale(1,-1)
-  const acc=accent||(fly?'#80efff':'#ff75c7')
-  c.fillStyle='#0a081d';c.fillRect(0,0,width,h)
-  c.fillStyle=fly?'#292064':'#5c195d';c.fillRect(width*.7,0,width*.3,h)
-  c.fillStyle=acc;c.fillRect(0,0,2,h);c.fillRect(width-2,0,2,h)
-  for(let y=19;y<h-5;y+=10){
-    c.fillStyle='#c083ec66';c.fillRect(6,y,width*.5,4)
-    if(fly){c.fillStyle='#b8f5ffc4';c.fillRect(width*.79,y,4,4)}
-  }
-  round(c,-3,0,width+6,12,2,acc);c.fillStyle='#180b32';c.fillRect(0,3,width,6)
-  for(let i=3;i<width-3;i+=8){line(c,i,9,i+4,3,2,acc)}
-  glow(c,width*.5,0,34,acc+'4f');c.restore()
- }
- function signal(px,py,text,col){
-  c.save()
-  const size=clamp(w/48,14,18)
-  c.font='bold '+size+'px Arial,sans-serif'
-  const span=c.measureText(text).width+22
-  px=clamp(px,span/2+5,w-span/2-5)
-  round(c,px-span/2,py-14,span,28,5,'#0c061eea')
-  c.textAlign='center';c.textBaseline='middle';c.fillStyle=col;c.fillText(text,px,py+1);c.restore()
- }
- function chevron(px,py,color,sign=1){
-  line(c,px-6,py+3*sign,px,py-3*sign,2.4,color)
-  line(c,px+6,py+3*sign,px,py-3*sign,2.4,color)
- }
- function drone(o){
-  const high=o.type==='high',col=high?'#ff697d':'#fa78e0',mid=o.x+o.width/2
-  c.save();c.translate(mid,o.center)
-  glow(c,0,0,52,col+'5c')
-  for(const s of [-1,1]){
-   line(c,0,1,25*s,-5,6,'#1b092b')
-   line(c,23*s,-6,23*s,-13,4,'#291140')
-   const dx=9+Math.cos(clock*31)*4
-   line(c,23*s-dx,-12,23*s+dx,-12,2,col)
-   line(c,23*s-dx,-10,23*s+dx,-10,1,'#ffe7ff')
-   line(c,20*s,6,14*s,13,3,'#21152f')
-  }
-  round(c,-18,-13,36,23,9,'#0e0619');round(c,-15,-10,30,15,6,col)
-  round(c,-14,-8,28,12,5,'#2d1441')
-  for(const i of [-7,7])disc(c,i,-2,3.2,col)
-  if(high){
-   for(const i of [-1,1]){chevron(0,21+i*4,col,-1)}
-   line(c,-7,11,7,11,1.3,'#ffb4c6')
-  }else for(const i of [-1,1])chevron(0,-29+i*4,col)
-  c.restore()
- }
- function station(o){
-  if(o.drone){drone(o);return}
-  if(fly){
-   const top=o.center-o.gap/2,bot=o.center+o.gap/2,col=o.type==='lock'?'#ffca7b':'#91efff'
-   pillar(o.x,top,o.width,top,true,col);pillar(o.x,bot,o.width,H-bot,false,col)
-   if(o.type==='sway'||o.type==='lock'){
-    for(const s of [-1,1]){
-     const dir=o.type==='lock'?s:1
-     const yy=s>0?bot+25:top-25
-     chevron(o.x+o.width/2,yy,col,dir)
-     chevron(o.x+o.width/2,yy+8*dir,col,dir)
-    }
-   }
-   if(!o.passed&&!o.prize){
-    line(c,o.x,o.center,o.x+o.width,o.center,1,'#f8efff99')
-    disc(c,o.x+o.width/2,o.center,3,'#e2ffff')
-   }
-   if(o.flow){
-    const from=o.x-152,up=o.flow===-1,col=up?'#71f7ff':'#ff89dd'
-    c.fillStyle=col+'23';c.fillRect(from,0,102,H)
-    for(let i=0;i<5;i++){
-     let px=from+i*18+15,offset=(clock*74*o.flow+100*i)%92
-     for(let j=offset-92;j<H;j+=92){
-      line(c,px,j,px,j-29*o.flow,1.8,col+'94')
-      chevron(px,j,col+'c8',-o.flow)
-     }
-    }
-   }
-  }else{
-   const lift=o.type==='lift',bridge=o.type==='bridge'
-   pillar(o.x,ground-o.height,o.width,o.height,false,lift?'#77f8fe':bridge?'#ffaeee':'')
-   if(lift)for(const d of [-1,1])chevron(o.x+o.width*.5,ground-o.height*.35+d*5,'#a1f8ff',-d)
-   if(bridge){
-    c.save();c.translate(o.x+o.width*.5,ground-o.height*.42);c.rotate(Math.PI/2)
-    for(const d of [-6,6])chevron(0,d,'#ffb8ec')
-    c.restore()
-   }
-  }
- }
- function shieldDrop(o){
-  const px=o.x+o.width/2,py=fly?o.center:rest-74
-  glow(c,px,py,33,'#ffdf67b8')
-  c.save();c.translate(px,py);c.rotate(Math.PI/4);c.lineWidth=2;c.strokeStyle='#ffde81'
-  round(c,-11,-11,22,22,4,'#380d30');c.stroke();c.restore()
-  star(c,px,py,7,'#ffe396')
- }
-
- // Two extra routes share scoring and pause controls. Their world coordinates are
- // time-to-contact and angle, so rotating a phone never moves a collision.
  const special=()=>kind==='orbit'||kind==='shift'
- let theta,direction,roundTime,wave,ring,rail,target,change,origin,tracks,trails,flare,specialSky
+ let theta,direction,roundTime,wave,ring,rail,target,change,origin,tracks,trails
  function spawnWave(){
   const lev=sectorOf(score),n=score,pattern=n%5
   const duration=[2.15,1.98,1.8,1.62,1.45][lev],omega=[1.09,1.26,1.45,1.66,1.9][lev]
@@ -352,11 +425,11 @@ function mount(container){
   const n=wave++,level=sectorOf(n)
   const side=[1,-1,1,1,-1,-1,1,-1,-1,1,1,-1,1,-1,1,1,-1,-1,1,-1,-1,1,1,-1,1,-1,1][n%27]
   const flip=level>=3&&(n%3===0||n%5===1)
-  tracks.push({n,t,side,flip,passed:false,charge:n%5===4})
+  tracks.push({n,t,side,flip,passed:false})
  }
  function resetSpecial(){
   trails=[];direction=1;theta=Math.PI*.7;rail=target=origin=1;change=1
-  wave=0;tracks=[];flare=0
+  wave=0;tracks=[]
   spawnWave();spawnTrack(1.7)
   for(let i=0;i<4;i++)addTrack()
  }
@@ -370,24 +443,19 @@ function mount(container){
   if(kind==='orbit')direction*=-1
   else {origin=rail;target*=-1;change=0}
  }
- function pointSpecial(prize){
-  if(prize&&!shield){shield=true;showShield();announce('Щит получен')}
-  score++;saveBest(kind,score);records()
-  route();flare=.38
- }
  function waveAngle(){return ring.angle-ring.drift*roundTime}
  function impact(offset){
   const d=offset*ring.count
   return Math.abs(Math.atan2(Math.sin(d),Math.cos(d))/ring.count)
  }
  function specialPhysics(dt){
-  flare=Math.max(0,flare-dt)
   if(kind==='orbit'){
    theta+=ring.omega*direction*dt;roundTime-=dt
    if(roundTime<=0){
-    const dist=impact(theta-ring.angle)
-    if(dist<ring.half+.066&&!absorb())return finish('При встрече с волной Кью должен быть в голубом секторе.')
-    pointSpecial(score%5===4&&dist>Math.PI/ring.count-.33);spawnWave()
+    const dist=impact(theta-ring.angle),r=Math.min(123,w*.34)
+    if(dist<ring.half+.06&&!absorb())return finish('К концу отсчёта окажись на светлой дуге, подальше от шипов.')
+    point(dist>Math.PI/ring.count-.33,w/2+Math.cos(theta)*r,H/2+Math.sin(theta)*r)
+    spawnWave()
    }
   }else{
    change=Math.min(1,change+dt/.206)
@@ -395,206 +463,236 @@ function mount(container){
    for(const t of tracks){
     t.t-=dt
     if(!t.passed&&t.t<=0){
-     if(t.side*rail>-.08&&!absorb())return finish('Переходи на дорожку с бирюзовой меткой чуть раньше.')
-     t.passed=true;pointSpecial(t.charge&&rail*t.side<-.87)
+     if(t.side*rail>-.08&&!absorb())return finish('Перелети на нить со звездой чуть раньше.')
+     t.passed=true;point(rail*t.side<-.87,x,lane(rail,x))
     }
    }
    if(tracks[0].t<-.78){tracks.shift();addTrack()}
-  }
-  if(!reduced){
-   const rec=trails.at(-1)
-   if(!rec||clock-rec.time>.022)trails.push({time:clock,a:theta,r:rail})
-   if(trails.length>16)trails.shift()
-  }
- }
- function cacheSpace(){
-  specialSky=document.createElement('canvas');specialSky.width=w;specialSky.height=H
-  const f=specialSky.getContext('2d'),rand=seeded(962),orbit=kind==='orbit'
-  const grad=f.createLinearGradient(0,0,w,H)
-  for(const [i,t] of (orbit?['#06071c','#2c0f55','#07091d']:['#041e2a','#13133a','#05162a']).entries())grad.addColorStop(i*.5,t)
-  f.fillStyle=grad;f.fillRect(0,0,w,H)
-  for(let i=0;i<35;i++){
-   const px=rand()*w,py=185+Math.sin(px/150)*70+rand()*120-60
-   glow(f,px,py,rand()*115+32,orbit?(i%2?'#f55a9024':'#4b79ef48'):(i%2?'#4ef5db27':'#2f87ba2d'))
-  }
-  for(let i=0;i<w*.57;i++){
-   const px=rand()*w,py=rand()*H
-   if(i%28===0)star(f,px,py,rand()*2+1.6,'#ffe9ffca')
-   else disc(f,px,py,rand()+.32,'#d7eaff99')
-  }
-  if(!orbit){
-   for(const sign of [-1,1])for(let i=0;i<3;i++){
-    f.beginPath();f.moveTo(0,185+sign*190)
-    for(let x=0;x<w+45;x+=22)f.lineTo(x,185+sign*(110+15*i+rand()*35+14*Math.sin(x/69+i)))
-    f.lineTo(w,185+sign*190);f.fillStyle=['#20688677','#123959','#06122c'][i];f.fill()
-   }
   }
  }
  function arc(cx,cy,r,a,b,width,color){
   c.beginPath();c.arc(cx,cy,r,a,b);c.lineWidth=width;c.strokeStyle=color;c.stroke()
  }
- function gem(cx,cy,size){
-  glow(c,cx,cy,32,'#ffb11dad')
-  c.save();c.translate(cx,cy);c.rotate(Math.PI/4);round(c,-size,-size,size*2,size*2,3,'#ffcf50');c.restore()
-  star(c,cx,cy,size*.86,'#fffada')
+ function gem(cx,cy,size=1){
+  const u=Math.sin(clock*4+cx*.01)
+  glow(c,cx,cy,34*size,'#bb5bff8c')
+  c.save();c.translate(cx,cy);c.scale(size,size)
+  c.beginPath();c.moveTo(0,-21-u*2);c.lineTo(15,0);c.lineTo(0,21+u*2);c.lineTo(-15,0);c.closePath()
+  c.lineWidth=1;c.strokeStyle='#ffb8f685';c.stroke()
+  stitch(c,-13,-17,2,[
+   '......4......','......4......','......4......','.....141.....','.....342.....','.....343.....',
+   '....13431....','...1344431...','4444444444444','...1344431...','....13431....',
+   '.....343.....','.....242.....','.....141.....','......4......','......4......','......4......'
+  ],{1:'#b055f3',2:'#9139d2',3:'#eab7ff',4:'#fff8ff'})
+  star(c,12,-13-u*3,2,'white');c.restore()
+ }
+ function thorn(cx,cy,size=1){
+  c.save();c.translate(cx,cy);c.scale(size,size)
+  glow(c,0,0,39,'#fa008855')
+  stitch(c,-21,-21,2,[
+   '..........4..........','..........4..........','.........242.........','.........343.........',
+   '....4....343....4....','.....4..23432..4.....','......433343334......',
+   '......323222323......','.....23321112332.....','..23343211111234332..','444444421111124444444',
+   '..23343211111234332..','.....23321112332.....','......323222323......','......433343334......',
+   '.....4..23432..4.....','....4....343....4....','.........343.........','.........242.........',
+   '..........4..........','..........4..........'
+  ],{1:'#190016',2:'#6f014c',3:'#db0075',4:'#ff49a9'})
+  c.restore()
  }
  function pilot(px,py,mirror,tilt,span){
-  glow(c,px,py,49,'#ffb8ffbd')
+  const ratio=span/94
+  glow(c,px,py,ratio*58,'#b576efa4')
   c.save();c.translate(px,py);c.rotate(tilt);c.scale(mirror?-1:1,1)
-  c.shadowBlur=4;c.shadowColor='#fedaff';window.kyu9.draw(c,0,0,span,phase);c.restore()
-  if(shield||blink>0)arc(px,py,31,0,TAU,2,'#ffdc7f')
+  c.shadowBlur=1.6*canvas.width/w;c.shadowColor='#fedaff';window.kyu9.draw(c,0,0,span,phase);c.restore()
+  if(spark>0&&!reduced){
+   const f=spark/.72
+   for(let j=0;j<7;j++){
+    const a=TAU*j/7+phase*.025,l=35+42*(1-f)
+    star(c,px+l*Math.cos(a),py+l*Math.sin(a),4.5*f,j%2?'#ff68c0':'#ffd9f6')
+   }
+  }
+  if(shield||blink>0){
+   const a=clock*2,r=35+(shield?0:(.55-blink)*31)
+   for(let j=0;j<4;j++){
+    const t=a+j*TAU/4
+    arc(px,py,r,t+.094,t+1.48,1.5,shield?'#ffe6ff':'#fa5bbe92')
+    star(c,px+Math.cos(t)*r,py+Math.sin(t)*r,5,'#ffacf6')
+   }
+  }
  }
  function orbitView(){
   const cx=w/2,cy=H/2,r=Math.min(123,w*.34),f=roundTime/ring.duration,a=waveAngle()
   const at=(ang,len=r)=>[cx+Math.cos(ang)*len,cy+Math.sin(ang)*len]
-  for(let i=0;i<5;i++){
-   const rr=r+27+i*22
-   arc(cx,cy,rr,0,TAU,1,'#c7c7ff30')
-   for(let j=0;j<3;j++)arc(cx,cy,rr,clock*.14+i+j*2,clock*.14+i+.38+j*2,2,'#afb4f75c')
+  const atStar=Math.PI/ring.count
+  c.save();c.translate(cx,cy);c.rotate(-.27)
+  for(let j=0;j<14;j++){
+   c.beginPath();c.ellipse(0,0,170+j*11,39+j*4,0,0,TAU)
+   c.strokeStyle=j%3?'#8c32da4d':'#bb55eb5a';c.lineWidth=1;c.stroke()
   }
-  const core=38+2*Math.cos(clock*1.6)
-  glow(c,cx,cy,r,'#edd5ff7f');glow(c,cx,cy,core*2,'#ffab55cc')
-  disc(c,cx,cy,core+3,'#ffd3a3');disc(c,cx,cy,core,'#0e061c')
-  for(let i=0;i<3;i++){
-   c.beginPath();c.ellipse(cx,cy,core*1.68-i*3,11+i*3,-.31,0,TAU)
-   c.strokeStyle=['#ff8b67','#ffdeac','#f385ff'][i];c.lineWidth=1.5;c.stroke()
+  c.restore()
+  disc(c,cx,cy,r-4,'#080311ad')
+  arc(cx,cy,r,0,TAU,2,'#d7bcff')
+  arc(cx,cy,r-8,0,TAU,1,'#9555c0')
+  for(let i=0;i<60;i++)line(c,...at(i*TAU/60,r-20),...at(i*TAU/60,r-(i%5?16:12)),1,'#af63df88')
+  for(let i=0;i<ring.count;i++){
+   const ang=a+TAU*i/ring.count,p=ang-ring.half,q=ang+ring.half
+   arc(cx,cy,r,p,q,13,'#730052')
+   arc(cx,cy,r,p,q,3,'#ff1591')
+   arc(cx,cy,r+f*72,p,q,1.8,'#ff65b6c4')
+   for(let j=-1;j<=1;j++)thorn(...at(ang+j*ring.half),j?.65:.85)
+   gem(...at(ang+atStar),1.1)
   }
-  disc(c,cx,cy,core*.95,'#0e061c')
-  arc(cx,cy,core*.76,-Math.PI/2,TAU*f-Math.PI/2,2.6,'#ffd399')
-  c.fillStyle='#ffedde';c.font='bold 17px monospace';c.textAlign='center';c.fillText(roundTime.toFixed(1),cx,cy+6)
-  const outer=r*f*.56+r
-  arc(cx,cy,r,0,TAU,6,'#5cf5ff')
-  arc(cx,cy,r,0,TAU,2,'#daffff')
-  for(let j=0;j<ring.count;j++){
-   const mid=a+j*TAU/ring.count,start=mid-ring.half,end=mid+ring.half
-   c.beginPath();c.arc(cx,cy,outer,start,end);c.arc(cx,cy,r,end,start,true);c.closePath();c.fillStyle='#fa17474f';c.fill()
-   arc(cx,cy,r,start,end,13,'#41082e');arc(cx,cy,r,start,end,7,'#ed315f')
-   arc(cx,cy,outer,start,end,4,'#ff6e7c')
-   for(const edge of [start,end]){
-    line(c,...at(edge),...at(edge,outer),1.5,'#ff6587');disc(c,...at(edge),4,'#ffdbd7')
-   }
-   for(let k=start+.065;k<end;k+=.153)line(c,...at(k,r-5),...at(k+.045,r+5),1.65,'#ffd6dc')
-   if(score%5===4&&!shield)gem(...at(mid+Math.PI/ring.count),8)
+  disc(c,cx,cy,58,'#170724')
+  disc(c,cx,cy,55,'#08040f')
+  arc(cx,cy,55,-Math.PI/2,TAU*f-Math.PI/2,3,f<.28?'#ff3d9d':'#db92ff')
+  star(c,cx,cy-27,5,'#ff5db4')
+  for(let i=0;i<Math.min(12,stars);i++){
+   const a=TAU*i/12-Math.PI/2
+   star(c,cx+Math.cos(a)*55,cy+Math.sin(a)*55,4,'#fff0ff')
   }
-  trails.forEach((v,i)=>disc(c,...at(v.a),1+i*.36,'#ffe1f687'))
-  const arrow=theta+direction*.52
-  c.save();c.translate(...at(arrow));c.rotate(arrow+(direction===1?Math.PI:0))
-  chevron(0,0,'#fff9d6');chevron(0,8,'#fff9d6');c.restore()
-  pilot(...at(theta),-Math.sin(theta)*direction>0,.26*direction*Math.cos(theta),mode==='idle'?102:83)
+  c.fillStyle='#ffe9ff';c.font='800 24px Unbounded,Arial';c.textAlign='center';c.textBaseline='middle'
+  c.fillText(roundTime.toFixed(1),cx,cy+3)
+  c.fillStyle='#bf84cd';c.font='bold 10px monospace';c.fillText('СЕК',cx,cy+27)
+  ribbon(p=>at(p.a))
+  const [x0,y0]=at(theta)
+  const mirror=direction*Math.sin(theta)>0
+  pilot(x0,y0,!mirror,Math.cos(theta)*direction*.17,mode==='idle'?105:82)
+ }
+ const lane=(side,px)=>185+side*76+(score>=10?Math.sin((px-x)/103+clock*2.4)*22:0)
+ function ribbon(getPosition){
+  if(reduced||!trails.length)return
+  if(streak>0){
+   c.beginPath()
+   for(let i=0;i<trails.length;i++)c.lineTo(...getPosition(trails[i]))
+   c.lineWidth=streak>2?4:2;c.strokeStyle=shield?'#ff58b2a1':'#de7eff78';c.stroke()
+  }
+  for(const p of trails)star(c,...getPosition(p),Math.max(0,4-(clock-p.time)*12),'#ffeaff')
  }
  function railsView(){
-  const x0=clamp(w*.19,66,167),travel=clamp((w-x0)/2.1,132,260)
-  const lane=(side,px)=>185+side*76+(score>=10?Math.sin((px-x0)/103+clock*2.4)*22:0)
+  const travel=clamp((w-x)/2.1,132,260)
   for(const s of [-1,1]){
-   const col=s<0?'#99fbdf':'#8fc1ff'
-   c.beginPath()
-   for(let px=0;px<=w+14;px+=12)c.lineTo(px,lane(s,px))
-   c.strokeStyle=col+'25';c.lineWidth=24;c.stroke()
-   c.strokeStyle=col;c.lineWidth=1.2;c.stroke()
-   for(let px=-(clock*travel)%54;px<w;px+=54)disc(c,px,lane(s,px),2.5,col)
+   const col=s<0?'#b879ff':'#fe81e6'
+   for(let i=0;i<5;i++){
+    c.beginPath()
+    for(let px=0;px<=w+14;px+=10)c.lineTo(px,lane(s,px)+s*i*(1.9+Math.sin(.016*px+i*.5+clock*1.52)*1.32))
+    c.strokeStyle=i?col+'51':col;c.lineWidth=i?1:1.75;c.stroke()
+   }
+   for(let i=0;i<w+50;i+=48){
+    const px=i-(distance*.75)%48
+    c.fillStyle=col;c.fillRect(px-1.5,lane(s,px)-1.5,3,3)
+   }
   }
   for(const t of tracks){
-   const px=x0+t.t*travel
-   if(px<-48||px>w+50)continue
-   const swap=t.flip?clamp((t.t-.52)/.36,0,1):0
-   const py=lane(t.side*Math.cos(swap*Math.PI),px),safeY=lane(-t.side,px)
-   if(!t.passed){
-    if(t.charge&&!shield)gem(px,safeY,10)
-    else{arc(px,safeY,17,0,TAU,2,'#73ffe9');star(c,px,safeY,7,'#bffff0')}
-    if(swap>0){
-     const y2=lane(t.side,px)
-     line(c,px,py,px,y2,3,'#ff446996')
-     chevron(px,y2,'#ffbfbb',-t.side)
-    }
-   }
-   glow(c,px,py,50,'#f91c528c')
-   c.save();c.translate(px,py);c.rotate(Math.sin(clock*1.3)*.35)
-   for(let i=0;i<8;i++){
-    c.rotate(TAU/8)
-    line(c,0,-13,0,-29,5,'#be2352');line(c,0,-15,0,-29,1.5,'#ffb4a1')
-   }
-   disc(c,0,0,18,'#ff6384');disc(c,0,0,15,'#2c0a23')
-   line(c,-6,-6,6,6,3.8,'#ff889a');line(c,-6,6,6,-6,3.8,'#ff889a');c.restore()
+   const px=x+t.t*travel
+   if(px>w+40||px<-44||t.passed)continue
+   const dy=t.flip?clamp((t.t-.5)/.43,0,1):0,side=t.side*Math.cos(dy*Math.PI)
+   if(t.flip&&dy>0)line(c,px,lane(side,px),px,lane(t.side,px),1,'#ff7cb566')
+   if(t.flip&&dy>.6)thorn(px,lane(t.side,px),.55)
+   thorn(px,lane(side,px),1.28)
+   gem(px,lane(-t.side,px),1.13)
   }
-  trails.forEach((t,i)=>disc(c,x0-(clock-t.time)*travel,lane(t.r,x0),1+i*.4,'#b0effb8a'))
-  pilot(x0,lane(rail,x0),true,(target-rail)*.25,mode==='idle'?119:100)
+  ribbon(p=>{
+   const px=x-(clock-p.time)*travel
+   return [px,lane(p.r,px)]
+  })
+  pilot(x,lane(rail,x),true,(target-rail)*.18,mode==='idle'?108:93)
  }
- function paintSpecial(){
-  if(!specialSky||specialSky.width!==w)cacheSpace()
-  c.drawImage(specialSky,0,0)
-  c.save();c.lineCap='round'
-  if(kind==='orbit')orbitView();else railsView()
-  if(flare>0){
-   const px=kind==='orbit'?w/2:w*.25
-   for(let i=0;i<6;i++)star(c,px+Math.cos(i*TAU/6)*(1-flare)*70,H/2+Math.sin(i*TAU/6)*(1-flare)*70,flare*12,'#fff5b4')
+ function spire(px,py,d,h,sign,lock){
+  if(h<4)return
+  c.save();c.translate(px,py);c.scale(1,sign)
+  const m=d/2,tip=Math.min(h*.7,50),k=lock?'#ff0079':'#ab1b80'
+  c.fillStyle='#150421';c.fillRect(0,tip,d,h-tip)
+  poly(c,'#19092b',0,tip,m,0,d,tip)
+  poly(c,'#490745',0,tip,m,0,m-3,h,0,h)
+  poly(c,'#7f1166',0,tip,m,0,m-5,tip*.71)
+  poly(c,k,m,0,d,tip,m+5,tip*.73)
+  poly(c,'#330e55',m+5,tip*.73,d,tip,d,h)
+  line(c,0,tip,m,0,2,'#ff4aaf')
+  line(c,m,0,d,tip,1.6,'#ed019e')
+  line(c,m,0,m-4,tip*.71,2,'#ffadd5')
+  line(c,d,tip,d,h,1,'#bb369e')
+  for(let i=tip+6;i<h;i+=14){
+   c.fillStyle='#d837948e';c.fillRect(2,i,4,3)
+   c.fillStyle='#8727c359';c.fillRect(d-10,i,7,3)
   }
-  if(flash>0&&mode==='run')signal(w/2,25,flair,'#ffeca9')
-  c.restore()
+  star(c,m,0,4.8,'#ff6fb7');c.restore()
  }
-
- function paint(){
-  if(special())return paintSpecial()
-  if(!sky)return
+ function jewelY(o){
+  if(fly)return o.center
+  if(o.type==='high')return rest
+  return rest-(o.type==='bridge'?80:o.type==='lift'?87+(o.height-53)*.48:85)
+ }
+ function marker(o){
+  const px=o.x+o.width*.5-pace*(o.type==='bridge'?.56:.41),hot=Math.abs(px-x)<pace*.105
+  if(hot)glow(c,px,ground,48,'#ff3dacc9')
+  line(c,px-23,ground,px+23,ground,4,hot?'#fff':'#ff158e')
+  for(let j=0;j<2;j++){
+   const py=ground+10+j*8,ink=hot?'#fff':'#ff60b8'
+   line(c,px-8,py+6,px,py,3,ink);line(c,px+8,py+6,px,py,3,ink)
+  }
+ }
+ function way(){
   const idle=mode==='idle'
-  c.drawImage(sky,0,0)
-  for(let i=0;i<3;i++){
-   let layer=layers[i],off=distance*[.08,.16,.34][i]%layer.width
-   c.drawImage(layer,-off,0);c.drawImage(layer,layer.width-off,0)
-  }
-  if(sector>0){
-   c.fillStyle=['','#652efa16','#a81a6a18','#00145935','#45128b26'][sector]
-   c.fillRect(0,0,w,H)
-   for(let i=0;i<sector*4;i++){
-    const dx=w-(distance*.2+i*173)%w,dy=12+((i*97)%185)
-    line(c,dx,dy,dx+18,dy-5,1.1,'#ffebff52')
-   }
-  }
   if(!fly){
-   c.fillStyle='#130b27';c.fillRect(0,ground,w,H-ground)
-   c.fillStyle='#f596f7';c.fillRect(0,ground,w,3)
-   c.fillStyle='#691574';c.fillRect(0,ground+7,w,4)
-   for(let i=-distance%64;i<w;i+=64){
-    c.fillStyle='#240f32';c.fillRect(i,ground+15,55,18);c.fillStyle='#603080';c.fillRect(i+10,ground+18,24,3)
-   }
-   // The marks move with the obstacles. They show where to jump, not the hitbox.
-   for(const o of obstacles)if(!o.passed&&o.type!=='high'){
-    const px=o.x-pace*.32,hot=px-x<pace*.22&&px-x>-pace*.15
-    if(hot)glow(c,px,ground,45,'#ff44b6bc')
-    line(c,px-25,ground+1,px+25,ground+1,5,hot?'#fffa8a':'#fe71bf')
-    chevron(px,ground+20,hot?'#fffcad':'#ff85ca')
-    chevron(px,ground+27,hot?'#fffcad':'#ff85ca')
+   c.fillStyle='#080410';c.fillRect(0,ground,w,H-ground)
+   line(c,0,ground,w,ground,2,'#8e35b1')
+   for(let i=-distance%44;i<w;i+=44){
+    c.fillStyle='#37144b';c.fillRect(i+2,ground+6,38,2);c.fillRect(i,ground+9,1,16)
+    c.fillStyle='#220c33';c.fillRect(i+19,ground+27,15,2)
    }
   }else{
-   const edge=Math.min(y,H-y),col=edge<64?'#ff868b':'#77dde899'
-   for(let j=-distance%22;j<w;j+=22){line(c,j,2,j+12,2,3,col);line(c,j,H-2,j+12,H-2,3,col)}
+   const edge=Math.min(y,H-y),col=edge<64?'#ff008c':'#8c426e99'
+   for(let j=-distance%36;j<w;j+=36){line(c,j,2,j+22,2,1.5,col);line(c,j,H-2,j+22,H-2,1.5,col)}
   }
   for(const o of obstacles){
    if(o.x>w+157||o.x+o.width<-20)continue
-   station(o);if(o.prize&&!o.passed&&!shield)shieldDrop(o)
-  }
-  const py=y-(idle&&!fly?18:0)+(idle&&!reduced?Math.sin(clock*2.7)*3:0)
-  for(let p of dust)star(c,p.x,p.y,p.life*6.2,p.col)
-  const span=idle?Math.min(140,x*1.72):110
-  glow(c,x,py,idle?85:63,fly?'#a1eeffae':'#ffb4fcb5')
-  if(!fly){
-   c.beginPath();c.ellipse(x,ground-1,15+(y-180)*.09,3,0,0,TAU);c.fillStyle='#380535c0';c.fill()
-  }
-  c.save();c.translate(x,py);c.rotate(fly?clamp(v/1000,-.2,.27):clamp(v/1600,-.18,.19));c.scale(-1,1)
-  c.shadowColor=fly?'#a1edff':'#ffbcf2';c.shadowBlur=4*canvas.width/w
-  window.kyu9.draw(c,0,0,span,phase);c.restore()
-  if(shield||blink>0){
-   c.save();c.lineWidth=2;c.strokeStyle=shield?'#ffe899':'#ffdba2a8'
-   disc(c,x,py,shield?34:49-blink*24,'#ffea8014');c.stroke();c.restore()
-  }
-  if(mode==='run'){
-   const next=obstacles.find(o=>!o.passed)
-   if(flash>0)signal(w/2,25,flair,'#ffeca9')
-   else if(next&&next.x-x<pace*.9&&next.x>x-20){
-    const hint=next.flow?(next.flow<0?'Поток вверх':'Поток вниз'):({high:'Пройди под дроном',low:'Перепрыгни дрона',lift:'Подъёмник',bridge:'Удерживай прыжок',lock:'Створки шлюза',sway:'Подвижные ворота'})[next.type]
-    if(hint)signal(w/2,25,hint,next.type==='high'?'#ff98a7':'#fbddff')
-    else if(next.prize&&!shield)signal(w/2,25,'Ромб даёт щит','#ffe29b')
+   const mid=o.x+o.width/2
+   if(fly){
+    for(let side of [-1,1]){
+     const py=o.center+side*o.gap*.5
+     spire(o.x,py,o.width,side<0?py:H-py,side,o.type==='lock')
+    }
+    if(o.flow){
+     for(let i=0;i<6;i++){
+      const px=o.x-101,py=50+i*50+(clock*50)%50*o.flow
+      for(const sign of [-1,1])line(c,px+sign*7,py,px,py+7*o.flow,2,'#a169e3')
+     }
+    }
+   }else{
+    if(!o.passed&&o.type!=='high')marker(o)
+    if(o.drone){
+     if(o.type==='high')line(c,mid,0,mid,o.center-15,1,'#922461')
+     thorn(mid,o.center,1.23)
+    }else{
+     const n=Math.max(1,Math.floor(o.width/32))
+     for(let j=0;j<n;j++){
+      const d=o.width/n
+      spire(o.x+j*d,ground-o.height,d,o.height,1,false)
+      spire(o.x+j*d-3,ground-o.height*.5,d*.45,o.height*.5,1,false)
+     }
+    }
    }
+   if(!o.passed&&!o.protected)gem(mid,jewelY(o))
   }
+  ribbon(p=>[x-(clock-p.time)*pace,p.y])
+  const py=y-(idle&&!fly?25:0)+(idle&&!reduced?Math.sin(clock*2.7)*3:0)
+  pilot(x,py,true,clamp(v/(fly?1050:1400),-.2,.22),idle?Math.min(126,x*1.62):96)
+ }
+ function paint(){
+  if(!sky)return
+  c.save();background()
+  if(kind==='shift')railsView()
+  else if(kind==='orbit')orbitView()
+  else way()
+  for(let p of dust)star(c,p.x,p.y,p.life*8,p.col)
+  if(flash>0&&mode==='run'){
+   c.font='800 13px Unbounded,Arial';c.textAlign='center';c.textBaseline='middle'
+   c.globalAlpha=clamp(flash*5,0,1)
+   const mw=Math.min(c.measureText(flair).width+36,w-18)
+   round(c,w*.5-mw/2,8,mw,32,16,'#090111ef')
+   c.fillStyle='#ffafea';c.fillText(flair,w*.5,25,mw-26)
+  }
+  c.restore()
  }
  function tune(o){
   // Motion stays continuous for the whole approach; no sudden pop on stage changes.
@@ -607,7 +705,7 @@ function mount(container){
  }
  function obstacle(at){
   const n=gate++,tier=sectorOf(n),slot=n%5
-  const o={x:at,n,passed:false,prize:slot===4,protected:false}
+  const o={x:at,n,passed:false,protected:false}
   if(fly){
    o.width=48
    o.type=tier===0?'gate':tier===1?'sway':tier===2?'wind':tier===3?'lock':['wind','sway','lock','wind','sway','lock'][n%6]
@@ -621,7 +719,6 @@ function mount(container){
    o.width=o.type==='bridge'?Math.round(pace*.51):o.drone?44:34+(n*13)%22
    o.height=o.type==='bridge'?64:n===0?40:42+((n*19)%23)
    nextGap=pace*(o.type==='bridge'?1.68:1.55-tier*.071+.07*Math.sin(n*3.6))
-   if(o.type==='high')o.prize=false
   }
   tune(o);obstacles.push(o)
  }
@@ -629,10 +726,15 @@ function mount(container){
  function reset(){
   y=fly?H*.5:rest;v=0;distance=0;clock=.35;score=0;obstacles=[];dust=[];holding=false;buffered=0
   phase=0;flap=0;shield=false;blink=0;flash=0;finishNote='';sector=-1;gate=0;pace=speed()
-  if(special())resetSpecial();else obstacle(Math.min(w*.8,x+(fly?324:395)))
+  trails=[];newGoal()
+  if(special())resetSpecial()
+  else{
+   obstacle(Math.min(w*(fly?.55:.49),x+(fly?246:310)))
+   if(mode==='idle')while(obstacles.at(-1).x+nextGap<w-40)obstacle(obstacles.at(-1).x+nextGap)
+  }
  }
  function select(game){
-  kind=game;specialSky=null;fly=kind==='fly';mode='idle';root.dataset.game=kind
+  kind=game;fly=kind==='fly';mode='idle';root.dataset.game=kind
   for(const b of root.querySelectorAll('[data-g]'))b.setAttribute('aria-pressed',String(b.dataset.g===kind))
   records()
   const map=q('[data-map]');map.replaceChildren()
@@ -649,10 +751,19 @@ function mount(container){
   if(mode==='over'&&performance.now()-endedAt<310)return
   if(mode==='pause'){mode='run';was=0;update();schedule();return}
   if(mode==='idle'||mode==='over'){
-   reset()
+   if(!isWide()){
+    // On compact screens the first press may land above the fold.
+    const box=q('.a9game').getBoundingClientRect()
+    const inset=document.querySelector('header.top')?.offsetHeight||0
+    if(box.top<inset||box.bottom>innerHeight){
+     const y=Math.max(inset+3,Math.floor((innerHeight+inset-box.height)*.5))
+     window.scrollBy({top:box.top-y,behavior:'instant'})
+    }
+   }
+   mode='run';reset()
    // Wide and narrow screens get the same time to land after the initial jump.
-   if(!special()&&!fly)obstacles[0].x=Math.max(obstacles[0].x,x+310)
-   startBest=best9[kind];mode='run';was=0;info.textContent='';update();schedule()
+   if(!special())obstacles[0].x=Math.max(obstacles[0].x,x+(fly?201:310))
+   startBest=best9[kind];was=0;info.textContent='';update();schedule()
    if(special())return
   }
   if(special())return specialAction()
@@ -667,31 +778,38 @@ function mount(container){
  }
  function finish(note){
   finishNote=note;mode='over';endedAt=performance.now();holding=false;update()
-  if(!score)info.textContent='За каждое пройденное препятствие Кью получает одно очко.'
- }
- function burst(color){
-  if(reduced)return
-  for(let i=0;i<8;i++)dust.push({x:x-10-i*7,y:y+Math.random()*42-21,life:.8,col:color})
+  if(stars)q('[data-history]').textContent='Рекорд звёзд за полёт — '+starBest[kind]+' ✦.'
+  if(completed)info.textContent='✦ Цель выполнена. Следующий полёт откроет новую цель.'
  }
  function absorb(){
   if(!shield)return false
-  shield=false;showShield();blink=.55;announce('Щит спас Кью');if(!special()){burst('#ffdc72')}return true
+  shield=false;showShield();blink=.55;streak=0;refreshGoal();announce('Щит спас Кью')
+  return true
  }
  function hit(o){
-  // Circular body, not the wing sprite. Rounded corners forgive glancing passes.
+  // Test the body of the bat, leaving the wingtips free to skim a crystal.
   if(o.drone){
    const dx=x-(o.x+o.width/2),dy=y-o.center
    return dx*dx/1156+dy*dy/676<1
   }
-  const dx=Math.max(0,o.x-x,x-o.x-o.width)
-  if(dx>=radius)return false
-  const dy=fly?Math.max(0,o.gap/2-Math.abs(y-o.center)):Math.max(0,ground-o.height-y)
-  return dx*dx+dy*dy<radius*radius
+  const dx=Math.abs(x-o.x-o.width*.5)
+  if(dx>=o.width*.5+radius)return false
+  const side=Math.max(0,dx-radius*.55)
+  const tip=fly?50:Math.min(o.height*.7,50)
+  const bias=tip*clamp(side/(o.width*.5),0,1)
+  if(fly)return Math.abs(y-o.center)>o.gap*.5+bias-radius
+  return y>ground-o.height+(o.type==='bridge'?0:bias)-radius
  }
  function physics(dt){
-  clock+=dt;phase+=dt*((fly?8:holding&&v>=0&&y<rest?4.8:8)+flap*44);flap=Math.max(0,flap-dt)
+  clock+=dt;phase+=dt*((!fly&&holding&&v>=0&&y<rest?5:8)+flap*44);flap=Math.max(0,flap-dt)
   pace=speed();distance+=dt*pace
-  blink=Math.max(0,blink-dt);flash=Math.max(0,flash-dt)
+  blink=Math.max(0,blink-dt);flash=Math.max(0,flash-dt);spark=Math.max(0,spark-dt)
+  if(!reduced){
+   const rec=trails.at(-1)
+   if(!rec||clock-rec.time>.022)trails.push({time:clock,a:theta,r:rail,y})
+   if(trails.length>16)trails.shift()
+   dust=dust.filter(p=>{p.life-=dt;p.x+=dt*p.vx;p.y+=dt*p.vy;return p.life>0})
+  }
   if(special())return specialPhysics(dt)
   const wind=fly&&obstacles.find(o=>o.flow&&x>=o.x-152&&x<=o.x-50)
   v+=(fly?684+(wind?wind.flow*184:0):1010)*dt
@@ -706,18 +824,15 @@ function mount(container){
    if(!absorb())return finish(y<radius?'Слишком высоко. Дай Кью немного опуститься.':'Ещё один взмах поможет удержать высоту.')
    y=clamp(y,radius+4,H-radius-4);v=y>H*.5?-210:55
   }
-  for(let o of obstacles){
+  for(const o of obstacles){
    o.x-=pace*dt;tune(o)
-   if(o.prize&&!o.passed&&!shield&&Math.hypot(x-o.x-o.width/2,y-(fly?o.center:rest-74))<26){
-    shield=true;o.prize=false;showShield();announce('Щит получен');burst('#ffe184')
-   }
-   if(!o.passed&&!o.protected&&hit(o)){
-    if(!absorb())return finish(fly?'Держись в центре светлого прохода.':o.type==='high'?'Пройди под красным дроном без прыжка.':o.type==='bridge'?'Удерживай прыжок до конца моста.':'Прыгай, когда нижняя метка окажется под Кью.')
+   if(!o.protected&&hit(o)){
+    if(!absorb())return finish(fly?'Лети к белой звезде в центре просвета.':o.type==='high'?'Под висячим шипом можно пролететь без прыжка.':o.type==='bridge'?'Удерживай прыжок до конца клумбы.':'Прыгни, когда Кью поравняется с розовой стрелкой внизу.')
     o.protected=true
    }
-   if(!o.passed&&o.x+o.width<x-radius){
-    score++;o.passed=true;saveBest(kind,score);records()
-    route();burst('#fff2ff')
+   if(!o.passed&&o.x+o.width*.5<=x){
+    o.passed=true
+    point(!o.protected&&Math.abs(y-jewelY(o))<(fly?24:18),x,jewelY(o))
    }
   }
   let last=obstacles.at(-1)
@@ -725,8 +840,6 @@ function mount(container){
    obstacle(last.x+nextGap);last=obstacles.at(-1)
   }
   if(obstacles[0].x+obstacles[0].width<-85)obstacles.shift()
-  if(Math.random()<dt*17&&!reduced)dust.push({x:x-19,y:y+Math.random()*10-5,life:.4,col:shield?'#ffdf83':'#ffeaff'})
-  dust=dust.filter(p=>{p.life-=dt;p.x-=dt*pace*.82;return p.life>0})
  }
  function schedule(){
   if(!raf&&alive&&livePage&&(mode==='run'||mode==='idle'&&!reduced))raf=requestAnimationFrame(loop)
@@ -767,8 +880,8 @@ function mount(container){
  })
  on(root,'keyup',e=>{if(e.code==='Space'||e.key==='ArrowUp'||e.key==='Enter')holding=false})
  on(window,'storage',e=>{
-  const id=Object.keys(routes).find(id=>e.key===key(id))
-  if(id){readBest(id);records();route()}
+  const id=Object.keys(routes).find(id=>e.key===key(id)||e.key===key(id)+'.stars')
+  if(id){readBest(id);records();if(mode==='idle')newGoal();route()}
  })
  on(document,'visibilitychange',()=>{if(document.hidden)pause()})
  on(window,'blur',pause)
