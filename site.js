@@ -95,7 +95,7 @@ function teamPage(){
  ]
  return `<div class="crewGrid">${crew.map(([name,role,img,desc,link])=>
   `<article class="crewCard"><div class="album">${photo('assets/'+img,name+' · '+role)}</div>
-   <div class="crewText"><span class="kicker">${role}</span><h2>${name}</h2><p>${desc}</p>${link}</div></article>`
+   <div class="crewText"><span class="kicker">${role}</span><h2>${name==='Шарлин'?'<button data-echo="91">Шарлин</button>':name}</h2><p>${desc}</p>${link}</div></article>`
  ).join('')}</div>
  <aside class="stripe crewContact"><div><h2>Хочешь вступить в DR9?</h2><p>Напиши в сообщения канала «Инфо» или сообщества ВКонтакте.</p></div>${inboxes()}</aside>`
 }
@@ -146,6 +146,59 @@ function showHunt(){
  $('#hunt').showModal()
  if(done)$('#again').onclick=()=>{found.clear();store('hunt',[]);$('#hunt').close();render(false);toast('Кью снова спрятались')}
 }
+const echoes=window.DR9Archive.echoes||[]
+// The discoveries are unlisted public stories. They are never added to the library index.
+function listenForEcho(){
+ const button=$('[data-echo]')
+ if(!button)return
+ let strikes=0,then=0
+ button.onclick=()=>{
+  const now=performance.now()
+  if(now-then>1600)strikes=0
+  then=now
+  if(!matchMedia('(prefers-reduced-motion: reduce)').matches)
+   button.animate([{color:'#94eeff',textShadow:'0 0 16px #b278ff'},{color:'inherit',textShadow:'none'}],{duration:620})
+  if(++strikes===3){
+   strikes=0
+   const item=echoes.find(x=>x.id===+button.dataset.echo)
+   if(item)location.hash='echo/'+item.route
+  }
+ }
+}
+function routeDiagram(){
+ const routes=[
+  [['Эльмора',280],['«Корень»',42],['Винденбург',63]],
+  [['Реймар',286],['«Прилив»',47],['Ловерхил',207]],
+  [['Вальтерн',292],['«Кремень»',52],['Риверфэлл',219]]
+ ]
+ return `<nav class="whRoutes" aria-label="Маршруты Уэстры">
+ <div class="kicker">Три пути в небо</div><p>Выбери остановку, чтобы перейти к её истории.</p>
+ <div class="whPath"><span>На земле</span><span>Подъёмник</span><span>В небе</span></div>
+ ${routes.map((r,j)=>`<div class="whPath" style="--way:${['#ff91d3','#85e6ff','#c6abff'][j]}">${r.map(([label,i])=>`<button data-way="${i}">${label}</button>`).join('')}</div>`).join('')}
+ </nav>`
+}
+// A viewBox selects one illustration at a time from the 3×3 plates.
+function panelSVG(src,tile,title){
+ return `<svg role="img" aria-label="${esc(title)}" class="whView" viewBox="${tile%3*418+3} ${Math.floor(tile/3)*418+3} 412 412" overflow="hidden"><image href="${asset(src)}" x="0" y="0" width="1254" height="1254"/></svg>`
+}
+function whPanel(t,i){
+ const n=slides.push({src:t.image,title:t.alt,tile:t.tile})-1
+ const number=String(n-1).padStart(2,'0')
+ return `<figure class="whScene" id="part${i}"><button data-photo="${n}" aria-label="Увеличить · ${esc(t.alt)}">
+ ${panelSVG(t.image,t.tile,t.alt)}<span aria-hidden="true">+</span></button>
+ <figcaption><small>WH &nbsp; / &nbsp; ${number}</small><b>${esc(t.alt)}</b></figcaption></figure>`
+}
+function showPanel(slide,normal){
+ const large=$('#plateView')
+ large?.remove()
+ normal.hidden=slide.tile!==undefined
+ if(!normal.hidden)return false
+ normal.insertAdjacentHTML('afterend',`<button id="plateView" aria-label="Изменить масштаб">${panelSVG(slide.src,slide.tile,slide.title)}</button>`)
+ const btn=$('#plateView')
+ btn.onclick=()=>btn.classList.toggle('zoom')
+ return true
+}
+
 const palettes=[
  ['Пандемониум','РОДЕЛИЯ-9','Ролевой клан 16+ в Pony Town. После Царапины мир изменила Мания. Одни теряют рассудок, другие учатся управлять ею. Их называют Грешниками.','Читать лор','Наш мир','0','#ff51b9'],
  ['Биотехнологии','WHESTRA','В Уэстре восстанавливают заражённые земли. Каждый сотрудник даёт Зелёную Клятву, сажает своё дерево и знакомится с дроном-садовником.','Об Уэстре','WHESTRA','WH','#81eaff'],
@@ -156,7 +209,8 @@ let sector=0
 function switchScene(i){
  const el=$('.hero'),[tag,title,copy,more,,org,color]=palettes[i]
  sector=i;el.style.setProperty('--ac',color)
- $('#cityText').innerHTML=`<div class="kicker"><span class="live"></span> ${tag} &nbsp; / &nbsp; 2806</div><h1 data-title="${title}">${title}</h1><p>${copy}</p><div class="row ctas">${hot(i?'read/5/'+[0,115,84,147][i]:'read/0',more)}<a class="btn" href="${i?'#ranks/'+org:'#info'}">${i?'Ранги и условия':'О клане'}</a></div>`
+ $('#cityText').innerHTML=`<div class="kicker"><span class="live"></span> ${tag} &nbsp; / &nbsp; 2806</div><h1 data-title="${title}">${i===1?'<button data-echo="92">WHESTRA</button>':title}</h1><p>${copy}</p><div class="row ctas">${hot(i?'read/5/'+[0,115,84,147][i]:'read/0',more)}<a class="btn" href="${i?'#ranks/'+org:'#info'}">${i?'Ранги и условия':'О клане'}</a></div>`
+ listenForEcho()
  $$('.sector button').forEach((btn,idx)=>btn.setAttribute('aria-pressed',String(idx===i)))
  const c=$('#city')
  city9(c,i)
@@ -499,7 +553,9 @@ function photo(src,title,caption='',i=''){
 function showSlide(n){
  slideIndex=(n+slides.length)%slides.length
  const slide=slides[slideIndex],image=$('#light img')
- image.src=asset(slide.src);image.alt=slide.title;image.classList.remove('zoom')
+ image.classList.remove('zoom')
+ if(!showPanel(slide,image)){image.src=asset(slide.src);image.alt=slide.title}
+ $('.lightInner').scrollTo(0,0)
  $('#light .caption').textContent=`${slideIndex+1} / ${slides.length}    ·    ${slide.caption||slide.title}`
  $$('.nextShot,.prevShot').forEach(el=>el.hidden=slides.length<2)
  if(!$('#light').open)$('#light').showModal()
@@ -510,7 +566,7 @@ $('#light img').onclick=e=>e.target.classList.toggle('zoom')
 let fromX
 $('#light').ontouchstart=e=>{fromX=e.touches.length===1?e.touches[0].clientX:null}
 $('#light').ontouchend=e=>{
- if(fromX==null||$('#light img').classList.contains('zoom'))return
+ if(fromX==null||$('#light .zoom'))return
  const d=fromX-e.changedTouches[0].clientX
  if(Math.abs(d)>65)showSlide(slideIndex+Math.sign(d))
 }
@@ -522,23 +578,56 @@ function studio(){
  return `<div class="studio">${cards.map(([id,title,src])=>`<a href="#${id}"><img loading="lazy" src="${asset(src)}" alt=""><strong>${title} &nbsp; →</strong></a>`).join('')}</div>`
 }
 function relations(focus){
- main.innerHTML=`<div class="wrap inside relations">
- ${page('О клане','Союзы DR9','Наши общие истории начинаются со знакомства. Здесь собраны договорённости с другими кланами и кадры со встреч.')}
- <div class="pacts">${unions.map(u=>`<article id="pact-${u.id}" class="pact"><div class="album">${photo(u.image,'DR9 × '+u.title)}</div>
-  <div class="pactText"><div class="cluster"><span class="kicker">${shortDate(u.date)}</span><strong class="status ${u.frozen?'frost':''}">${u.frozen?'Союз заморожен':'Перемирие'}</strong></div>
-  <h2>DR9 × ${u.title}</h2><p class="fullName">${u.name}</p>
-  ${u.frozen?'<p class="iceNote">Договор на паузе. Ниже сохранён текст на день заключения союза.</p>':''}
-  <blockquote>${esc(u.text)}</blockquote>
-  <details><summary>Совместные события</summary>
-   <p>${u.frozen?'В ноябре гости из Роделии прошли под золотым куполом Септарума. Делегацию встретила Калестра Альбарроу-Сол’Астра, великое Солнце города.':'Летом участники DR9 присоединились к кемпингу BUC. Два дня на Альтернии закончились коллекцией самых разных рыб.'}</p>
+ const count=unions.filter(u=>!u.frozen).length
+ const status=u=>u.frozen?'Заморожено':'Действует'
+ const event=u=>{
+  if(!u.poster)return ''
+  const septa=u.title==='Septa'
+  return `<details class="pactStory"><summary>Публикация и совместные события</summary>
+   <div class="album">${photo(u.poster,'DR9 × '+u.title+' · Объявление о перемирии')}</div>
+   <p>${esc(u.message)}</p>
+   ${out(u.post,'Объявление в «Инфо»','more')}
+   <p>${septa?'В ноябре гости из Роделии прошли под золотым куполом Септарума. Делегацию встретила Калестра Альбарроу-Сол’Астра, великое Солнце города.':'Летом участники DR9 присоединились к кемпингу BUC. Два дня на Альтернии закончились коллекцией самых разных рыб.'}</p>
+   ${out(tg+'/'+(septa?108:97),septa?'В гостях у Септарума':'Кемпинг на Альтернии','more')}
    <a class="more" href="#post/103">Хеллоуин · Цепь кошмаров →</a>
-   ${out(tg+'/'+(u.frozen?108:97),u.frozen?'В гостях у Септарума':'Кемпинг на Альтернии','more')}
-  </details>
-  ${out(u.source,'Публикация в «Инфо»','inline')}</div></article>`).join('')}</div>
+  </details>`
+ }
+ main.innerHTML=`<div class="wrap inside relations">
+ ${page('О клане','Союзы DR9','Когда и о чём мы договорились с другими кланами. Нажми на снимок, чтобы рассмотреть встречу в Pony Town.')}
+ <div class="row archiveTabs pactTabs">
+  <button class="btn" data-pacts="all" aria-pressed="true">Все · ${unions.length}</button>
+  <button class="btn" data-pacts="open" aria-pressed="false">Действуют · ${count}</button>
+  <button class="btn" data-pacts="ice" aria-pressed="false">Заморожены · ${unions.length-count}</button>
+  <a class="social" href="#unions/contact">Связь с Жанелей →</a>
+ </div>
+ <div class="pacts">${unions.map(u=>`<article id="pact-${u.id}" class="pact" data-group="${u.frozen?'ice':'open'}">
+  <div class="album">${photo(u.image,'DR9 × '+u.title+' · '+shortDate(u.date))}</div>
+  <div class="pactText"><div class="cluster"><time class="kicker" datetime="${u.date}">${shortDate(u.date)}</time><strong class="status ${u.frozen?'frost':''}">${u.frozen?'❄':'✦'} &nbsp;${status(u)}</strong></div>
+  <h2>DR9 × ${esc(u.title)}</h2><p class="fullName">${esc(u.name)}</p>
+  ${u.frozen?'<p class="iceNote">Перемирие на паузе. Условия сохранены на дату заключения.</p>':''}
+  <blockquote>${esc(u.text)}</blockquote>
+  ${event(u)}
+  <div class="row pactLinks">${out(u.source,'Комментарий в «Инфо»','inline')}${u.channel?out(u.channel,'Канал '+esc(u.title),'inline'):''}</div></div></article>`).join('')}</div>
   <aside id="pact-contact" class="stripe diplomacy"><div><div class="kicker">Секретарь DR9</div><h2>Жанеля</h2><p>Хочешь предложить союз или обсудить конфликт между кланами? Напиши Жанеле.</p></div><div class="row">${out('https://t.me/softcorebitch',icon('tg')+'Telegram','btn')}${out('https://vk.ru/pivoliza0_o',icon('vk')+'ВКонтакте','btn')}</div></aside>
-  <details class="treaty"><summary>Как договориться о перемирии</summary><p>Расскажи о своём проекте и о том, что вы хотели бы провести вместе. Условия Жанеля обсудит с тобой в личных сообщениях. Особенно рады кланам с похожей тематикой.</p><p>DR9 придерживается мирного подхода и отклоняет предложения от конфликтных кланов. Если проект закроется, договор сохранится в замороженном виде.</p>${out(tg+'/80','Условия из «Инфо»','more')}</details></div>`
- if(focus)$('#pact-'+focus)?.scrollIntoView()
+  <details class="treaty"><summary>Как договориться о перемирии</summary><p>Расскажи о своём проекте и о том, что вы хотели бы провести вместе. Условия Жанеля обсудит с тобой в личных сообщениях. Особенно рады кланам с похожей тематикой.</p><p>DR9 придерживается мирного подхода и отклоняет предложения от конфликтных кланов. Если проект закроется, договор сохранится в замороженном виде.</p>${out(tg+'/80','Условия из «Инфо»','more')}</details>
+  <p class="pactSource">Статусы собраны по ${out(tg+'/80','комментариям к посту о союзах','inline')}. Изменения появляются там первыми.</p></div>`
+ const allSlides=slides
+ $$('[data-pacts]').forEach(btn=>btn.onclick=()=>{
+  const filter=btn.dataset.pacts
+  $$('[data-pacts]').forEach(b=>b.setAttribute('aria-pressed',String(b===btn)))
+  slides=[]
+  $$('.pact').forEach(el=>{
+   el.hidden=filter!=='all'&&el.dataset.group!==filter
+   el.querySelectorAll('[data-photo]').forEach(pic=>{
+    pic.dataset.slideId??=pic.dataset.photo
+    if(!el.hidden)pic.dataset.photo=slides.push(allSlides[+pic.dataset.slideId])-1
+   })
+  })
+ })
+ const matched=unions.find(u=>String(u.id)===focus||String(u.comment)===focus||u.title.toLowerCase()===focus)
+ if(matched||focus==='contact')$('#pact-'+(matched?.id||'contact')).scrollIntoView()
 }
+
 function arts(selection){
  const filters=['Все',...new Set(art.map(p=>p.group))]
  const current=filters[Number(selection)]||'Все'
@@ -554,24 +643,165 @@ function arts(selection){
  }).join('')}</div>
  <div class="row joinFoot"><p>Больше работ участников — в канале «Творчество».</p>${out(artChannel,'Смотреть в Telegram','btn')}</div></div>`
 }
+const mediaGlyph={
+ play:'<path fill="currentColor" stroke="none" d="M6 3.8 21 12 6 20.2Z"/>',
+ pause:'<path stroke-width="4" d="M8 5v14M16 5v14"/>',
+ off:'<path d="M3 9h4l5-4v14l-5-4H3zM16 9l6 6m0-6-6 6"/>',
+ on:'<path d="M3 9h4l5-4v14l-5-4H3zM16 8a6 6 0 0 1 0 8m3-11a10 10 0 0 1 0 14"/>',
+ full:'<path d="M9 4H4v5m11-5h5v5M4 15v5h5m6 0h5v-5"/>',
+ shrink:'<path d="M4 9h5V4m6 0v5h5M4 15h5v5m6 0v-5h5"/>',
+ phones:'<path d="M3 14v-2a9 9 0 0 1 18 0v2M3 14q0-2 2-2h3v9H5q-2 0-2-2Zm18 0q0-2-2-2h-3v9h3q2 0 2-2Z"/>',
+ rewind:'<path d="M6 4v5h5M6 9a8 8 0 1 1-1 6"/><path d="M10 12v4m3-3v2a1.5 1.5 0 0 0 3 0v-2a1.5 1.5 0 0 0-3 0" stroke-width="1.25"/>',
+ forward:'<path d="M18 4v5h-5m5 0a8 8 0 1 0 1 6"/><path d="M8 12v4m3-3v2a1.5 1.5 0 0 0 3 0v-2a1.5 1.5 0 0 0-3 0" stroke-width="1.25"/>',
+ close:'<path d="M6 6l12 12M6 18 18 6"/>'
+}
+const glyph=s=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.85" aria-hidden="true">${mediaGlyph[s]}</svg>`
+const clock=t=>(t>=3600?Math.floor(t/3600)+':':'')+String(Math.floor(t/60)%60).padStart(t>=3600?2:1,'0')+':'+String(Math.floor(t%60)).padStart(2,'0')
+function mediaLabel(el,action,label){
+ el.innerHTML=glyph(action);el.title=label;el.setAttribute('aria-label',label)
+}
+function silenceOthers(current){
+ for(const el of $$('main video,main audio,#audio'))if(el!==current&&!el.paused)el.pause()
+ if(current!==reader?.media)reader?.pause()
+}
+let endCinema=null,reader=null
 function cinema(){
  main.innerHTML=`<div class="wrap inside">
- ${page('Мастерская','Видео участников','Короткие истории и анимации из канала «Творчество». На сайте можно смотреть их без интернета и без звука. Под каждым роликом есть ссылка на оригинал.')}
+ ${page('Мастерская','Видео участников','Истории и анимации из канала «Творчество». Нажми на динамик, чтобы включить звук, или на уголки справа, чтобы открыть видео на весь экран.')}
  ${creativeLinks()}
- <div class="filmGrid">${videos.map((v,i)=>`<article class="film"><div class="frame"><button data-film="${i}" aria-label="Смотреть · ${esc(v.title)}"><img src="${asset(v.poster)}" loading="lazy" alt=""><i aria-hidden="true">▶</i><time>0:${String(v.seconds).padStart(2,'0')}</time></button></div>
+ <div class="filmGrid">${videos.map((v,i)=>`<article class="film">
+ <div class="clip" role="group" aria-label="${esc(v.title)}">
+  <div class="frame"><button data-film="${i}" aria-label="Смотреть · ${esc(v.title)}"><img src="${asset(v.poster)}" loading="lazy" alt=""><i aria-hidden="true">▶</i><time>${clock(v.seconds)}</time></button></div>
+  <div class="clipDeck">
+   <input type="range" class="clipSeek" aria-label="Перемотка видео" min="0" max="${v.seconds}" step="0.05" value="0">
+   <div class="clipRow">
+    <button class="clipPlay"></button><span class="clipTime">${clock(0)} / ${clock(v.seconds)}</span>
+    <button class="clipMute"></button><input type="range" class="clipGain" min="0" max="1" step="0.01" aria-label="Громкость видео">
+    <button class="clipFull"></button>
+   </div>
+  </div>
+ </div>
  <div class="filmDesc"><span class="kicker">${shortDate(v.date)}</span><h2>${esc(v.title)}</h2>${v.warning?`<p class="warn">${esc(v.warning)}</p>`:''}
  <div class="cluster"><span>${esc(v.author)||'DR9'}</span>${out(v.source,'Оригинал','inline')}</div></div></article>`).join('')}</div></div>`
- $$('[data-film]').forEach(btn=>btn.onclick=()=>{
-  const v=videos[Number(btn.dataset.film)]
-  const movie=document.createElement('video')
-  movie.controls=true;movie.playsInline=true;movie.setAttribute('aria-label',v.title)
-  movie.poster=asset(v.poster)
-  movie.onplay=()=>$$('main video').forEach(p=>{if(movie!==p)p.pause()})
-  movie.onerror=()=>{if(movie.isConnected){movie.replaceWith(btn);toast('Не удалось открыть файл. Оригинал есть в канале «Творчество».')}}
-  btn.replaceWith(movie); movie.src=asset(v.src)
-  movie.play().catch(()=>{});movie.focus({preventScroll:true})
+ const life=new AbortController(),signal=life.signal
+ const clips=$$('.clip')
+ let muted=get('filmMute',true)!==false
+ let volume=Math.min(1,Math.max(.01,Number(get('filmGain',.65))||.65))
+ const applySound=()=>clips.forEach(box=>{
+  const movie=box.querySelector('video'),gain=box.querySelector('.clipGain'),btn=box.querySelector('.clipMute')
+  if(movie){
+   movie.muted=muted
+   if(movie.volume!==volume)try{movie.volume=volume}catch{}
+   if(Math.abs(movie.volume-volume)>.01)gain.hidden=true
+  }
+  gain.value=muted?0:volume
+  mediaLabel(btn,muted?'off':'on',muted?'Включить звук':'Выключить звук')
+  btn.classList.toggle('audible',!muted)
  })
+ function updateSound(m,g=volume){
+  muted=m;volume=g||volume;store('filmMute',muted);store('filmGain',volume)
+  applySound()
+ }
+ const nativeFull=()=>document.fullscreenElement||document.webkitFullscreenElement
+ function updateFull(){
+  for(const box of clips){
+   const big=box===nativeFull()||box.classList.contains('expanded')
+   mediaLabel(box.querySelector('.clipFull'),big?'shrink':'full',big?'Свернуть видео':'На весь экран')
+  }
+ }
+ function closeLarge(box){
+  if(nativeFull()===box)(document.exitFullscreen||document.webkitExitFullscreen)?.call(document)
+  if(box.classList.contains('expanded')){
+   box.classList.remove('expanded')
+   box.querySelector('.clipFull').focus({preventScroll:true})
+   updateFull()
+  }
+ }
+ for(const evt of ['fullscreenchange','webkitfullscreenchange'])document.addEventListener(evt,updateFull,{signal})
+ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('.clip.expanded'))closeLarge($('.clip.expanded'))},{signal})
+ endCinema=()=>{
+  life.abort()
+  const big=$('.clip.expanded')||nativeFull()
+  if(big?.classList.contains('clip'))closeLarge(big)
+  for(const m of $$('.clip video')){m.pause();m.removeAttribute('src');m.load()}
+  endCinema=null
+ }
+ clips.forEach((box,i)=>{
+  const find=s=>box.querySelector(s)
+  const v=videos[i],poster=find('[data-film]'),play=find('.clipPlay'),mute=find('.clipMute'),gain=find('.clipGain'),big=find('.clipFull'),seek=find('.clipSeek'),time=find('.clipTime')
+  let movie=null
+  const draw=()=>{
+   const t=movie?.currentTime||0,d=movie?.duration||v.seconds
+   seek.max=d;seek.value=t;seek.style.setProperty('--played',(t/d*100)+'%')
+   time.textContent=clock(t)+' / '+clock(d)
+   seek.setAttribute('aria-valuetext',time.textContent)
+  }
+  const reflectMovie=()=>{
+   const active=movie&&!movie.paused
+   mediaLabel(play,active?'pause':'play',active?'Пауза':'Воспроизвести')
+   box.classList.toggle('inPlay',active)
+  }
+  function load(){
+   if(movie)return movie
+   movie=document.createElement('video')
+   movie.playsInline=true;movie.preload='metadata';movie.poster=asset(v.poster);movie.setAttribute('aria-label',v.title)
+   poster.replaceWith(movie)
+   applySound()
+   movie.addEventListener('play',()=>{if(!movie.paused)silenceOthers(movie);reflectMovie()},{signal})
+   for(const name of ['pause','ended'])movie.addEventListener(name,reflectMovie,{signal})
+   for(const name of ['timeupdate','loadedmetadata','durationchange'])movie.addEventListener(name,draw,{signal})
+   movie.addEventListener('volumechange',()=>{
+    if(movie&&!movie.muted&&movie.volume===0)updateSound(true)
+    else if(movie&&movie.muted!==muted)updateSound(movie.muted)
+   },{signal})
+   movie.addEventListener('click',toggle,{signal})
+   movie.addEventListener('dblclick',expand,{signal})
+   movie.addEventListener('error',()=>{
+    if(!movie?.isConnected)return
+    if(box.classList.contains('expanded')||nativeFull()===box)closeLarge(box)
+    movie.replaceWith(poster);movie=null;draw();reflectMovie()
+    toast('Не удалось открыть файл. Попробуй ещё раз или открой оригинал в канале «Творчество».')
+   },{signal})
+   movie.src=asset(v.src)
+   return movie
+  }
+  function start(){
+   load().play().catch(e=>{if(e.name==='NotAllowedError'&&!signal.aborted)toast('Нажми «Воспроизвести», чтобы продолжить.')})
+  }
+  function toggle(){if(!movie||movie.paused)start();else movie.pause()}
+  function expand(){
+   if(box===nativeFull()||box.classList.contains('expanded'))return closeLarge(box)
+   if(!movie||movie.ended)start()
+   const fallback=()=>{
+    if(signal.aborted)return
+    if(movie?.webkitEnterFullscreen&&movie.readyState>0){
+     try{movie.webkitEnterFullscreen();return}catch{}
+    }
+    box.classList.add('expanded');updateFull();big.focus({preventScroll:true})
+   }
+   const request=box.requestFullscreen||box.webkitRequestFullscreen
+   if(!request){fallback();return}
+   try{Promise.resolve(request.call(box)).catch(fallback)}catch{fallback()}
+  }
+  poster.onclick=()=>{start();play.focus({preventScroll:true})}
+  play.onclick=toggle;big.onclick=expand
+  mute.onclick=()=>{updateSound(!muted);if(!movie&&!muted)start()}
+  gain.oninput=()=>{const value=+gain.value;updateSound(value===0,value)}
+  seek.oninput=()=>{const t=+seek.value;load().currentTime=t;draw()}
+  box.onkeydown=e=>{
+   if(e.target.matches('input')||e.ctrlKey||e.altKey||e.metaKey)return
+   if(e.code==='KeyF')expand()
+   else if(e.code==='KeyM')mute.click()
+   else if(e.code==='Space'&&!e.target.matches('button'))toggle()
+   else if(['ArrowRight','ArrowLeft'].includes(e.key))load().currentTime=Math.max(0,Math.min(+seek.max,+seek.value+(e.key==='ArrowRight'?5:-5)))
+   else return
+   e.preventDefault()
+  }
+  reflectMovie();draw()
+ })
+ applySound();updateFull()
 }
+
 function showPost(n){
  const [before,spoiler]=n.text.split('Внимание, дальше сюжетная развязка.')
  const event=n.id===103
@@ -590,19 +820,137 @@ function tocText(t){
  if(t.includes('РАЗДЕЛ '))return t.split('\n').find(s=>s.includes('РАЗДЕЛ ')).replace(/РАЗДЕЛ (\w+) · /,'$1. ')
  return strip(t).replace(/^〖 *(.+?) *〗/,'$1 ').replace(/\s+/g,' ').trim()
 }
+// Article recordings have block offsets, so the player and the text share a table of contents.
+function voicePanel(b,steps){
+ if(!b.narration)return ''
+ const n=b.narration
+ return `<button id="listenStrip" aria-controls="voiceDock" aria-expanded="false">
+  <span class="listenIcon">${glyph('phones')}</span><span class="listenWords"><b>Слушать статью</b><small>Синтез речи · ${clock(n.duration)}</small></span>
+  <span aria-hidden="true" class="listenWave">${[10,18,8,15,28,21,36,23,12,19,8,24,16,30,22,10,7,17,26,15,8,14,7].map((h,i)=>`<i style="height:${h}px;animation-delay:-${(i*.21)%1.3}s"></i>`).join('')}</span>
+  <span class="listenToggle"></span></button>
+  <section id="voiceDock" aria-label="Озвучка статьи" hidden>
+   <div class="voiceTop"><select id="voiceChapter" aria-label="Слушать с главы"><option value="-1">Начало статьи</option>${steps.map(x=>`<option value="${x.i}">${esc(x.label)}</option>`).join('')}</select>
+    <button id="voiceHere" title="Показать абзац" aria-label="Показать озвучиваемый абзац"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14"/></svg></button>
+    <select id="voiceRate" aria-label="Скорость озвучки">${[.75,1,1.25,1.5,1.75,2].map(r=>`<option value="${r}">${(''+r).replace('.',',')}×</option>`).join('')}</select>
+    <button id="voiceClose" title="Закрыть плеер" aria-label="Закрыть плеер">${glyph('close')}</button>
+   </div>
+   <div class="voiceBottom"><div class="voiceKeys">
+    <button id="voiceBack" title="На 10 секунд назад" aria-label="На 10 секунд назад">${glyph('rewind')}</button>
+    <button id="voiceToggle"></button>
+    <button id="voiceNext" title="На 10 секунд вперёд" aria-label="На 10 секунд вперёд">${glyph('forward')}</button>
+   </div>
+   <div class="voiceLine"><input id="voiceSeek" type="range" min="0" max="${n.duration}" value="0" step=".1" aria-label="Позиция в статье">
+    <div><time id="voiceTime"></time><time>${clock(n.duration)}</time></div>
+   </div></div>
+  </section>`
+}
+function setupReader(b,steps,at){
+ const {marks,duration,src}=b.narration, memory='listened.'+b.id
+ const dock=$('#voiceDock'),strip=$('#listenStrip'),quick=$('#listenQuick'),rate=$('#voiceRate'),chapter=$('#voiceChapter'),seek=$('#voiceSeek'),play=$('#voiceToggle')
+ const media=new Audio(),life=new AbortController(),signal=life.signal
+ const savedRate=get('voiceRate',1)
+ rate.value=String(savedRate)
+ if(!rate.value)rate.value='1'
+ let last=Math.min(duration,Math.max(0,+get(memory,0)||0)),part=-1,glow=null,pending=null,active=false
+ const stamp=i=>marks.find(([k])=>k>=i)?.[1]??marks[marks.length-1][1]
+ function remember(force=true){
+  if(media.readyState===0||pending!==null)return
+  const old=last
+  last=media.ended?0:media.currentTime
+  if(force||Math.floor(last)!==Math.floor(old))store(memory,last)
+ }
+ const highlight=()=>{
+  const el=active&&part>=0?$('#part'+part):null
+  if(el===glow)return
+  glow?.classList.remove('voiced')
+  glow=el;glow?.classList.add('voiced')
+ }
+ function draw(){
+  const time=pending??(media.readyState?media.currentTime:last)
+  part=marks.findLast?.(([,t])=>t<=time+.02)?.[0]??marks.filter(([,t])=>t<=time+.02).pop()?.[0]??-1
+  const head=steps.filter(s=>s.i<=part).pop()
+  if(chapter.value!==String(head?.i??-1))chapter.value=String(head?.i??-1)
+  seek.value=time;seek.style.setProperty('--pos',Math.min(100,time/duration*100)+'%')
+  $('#voiceTime').textContent=clock(time)
+  seek.setAttribute('aria-valuetext',clock(time)+' из '+clock(duration))
+  highlight()
+ }
+ function reflectVoice(){
+  active=!media.paused
+  highlight()
+  strip.classList.toggle('speaking',active)
+  strip.querySelector('b').textContent=active?'Пауза':last>1?'Продолжить · '+clock(last):'Слушать статью'
+  strip.querySelector('.listenToggle').innerHTML=glyph(active?'pause':'play')
+  const description=active?'Приостановить озвучку':last>1?'Продолжить озвучку':'Слушать статью'
+  mediaLabel(play,active?'pause':'play',description)
+  mediaLabel(quick,active?'pause':'phones',description)
+  for(const btn of [strip,quick])btn.setAttribute('aria-expanded',String(!dock.hidden))
+ }
+ function move(time){
+  last=Math.max(0,Math.min(time,duration-.05))
+  pending=last
+  if(media.readyState){media.currentTime=pending;pending=null}
+  store(memory,last);draw()
+  if(media.paused)reflectVoice()
+ }
+ function open(time){
+  if(!media.src||media.error){media.src=asset(src);media.preload='auto'}
+  dock.hidden=false
+  if(time!==undefined)move(time)
+  else if(!media.readyState)move(last)
+  media.defaultPlaybackRate=media.playbackRate=+rate.value
+  media.play().catch(e=>{if(!signal.aborted&&e.name==='NotAllowedError')toast('Нажми на воспроизведение ещё раз.')})
+  reflectVoice()
+ }
+ const toggle=time=>{if(media.paused)open(time);else media.pause()}
+ strip.onclick=()=>toggle()
+ quick.onclick=()=>toggle(dock.hidden&&(reading?.at>0||Number(at)>0)?stamp(reading?.at||Number(at)):undefined)
+ play.onclick=()=>toggle()
+ $('#voiceNext').onclick=()=>move(+seek.value+10)
+ $('#voiceBack').onclick=()=>move(+seek.value-10)
+ $('#voiceHere').onclick=()=>jump(part)
+ $('#voiceClose').onclick=()=>{
+  media.pause();remember();dock.hidden=true;reflectVoice();quick.focus({preventScroll:true})
+ }
+ seek.oninput=()=>move(+seek.value)
+ rate.onchange=()=>{media.defaultPlaybackRate=media.playbackRate=+rate.value;store('voiceRate',+rate.value)}
+ chapter.onchange=()=>{
+  const pos=+chapter.value
+  move(stamp(pos));jump(pos)
+ }
+ media.onloadedmetadata=()=>{if(pending!==null){media.currentTime=pending;pending=null}draw()}
+ media.ontimeupdate=()=>{remember(false);draw()}
+ media.onplay=()=>{if(!media.paused)silenceOthers(media);reflectVoice()}
+ media.onpause=()=>{remember();reflectVoice()}
+ media.onended=()=>{last=0;store(memory,0);media.currentTime=0;reflectVoice();draw()}
+ media.onerror=()=>{dock.hidden=true;reflectVoice();toast('Запись недоступна. Проверь, загрузилась ли офлайн-копия сайта.')}
+ window.addEventListener('pagehide',remember,{signal})
+ draw();reflectVoice()
+ return {media,pause:()=>media.pause(),seekBlock:i=>{if(!dock.hidden)move(stamp(i))},destroy(){
+  remember();life.abort();media.onpause=media.onplay=media.onended=media.ontimeupdate=media.onerror=media.onloadedmetadata=null
+  media.pause();media.removeAttribute('src');media.load()
+ }}
+}
+
 function readingTools(b,at,id){
- return `<div class="readTools"><a class="back" href="#books">← &nbsp; Статьи</a><div class="row"><button id="searchPage" aria-label="Найти в статье" title="Найти в статье" aria-controls="findInside" aria-expanded="false">${icon('lens')}</button>${bookmark(b)}<button id="less" aria-label="Уменьшить шрифт">А−</button><button id="more" aria-label="Увеличить шрифт">А+</button></div>
+ return `<div class="readTools"><a class="back" href="#books">← &nbsp; Статьи</a><div class="row">${b.narration?'<button id="listenQuick" aria-controls="voiceDock"></button>':''}<button id="searchPage" aria-label="Найти в статье" title="Найти в статье" aria-controls="findInside" aria-expanded="false">${icon('lens')}</button>${b.route?'':bookmark(b)}<button id="less" aria-label="Уменьшить шрифт">А−</button><button id="more" aria-label="Увеличить шрифт">А+</button></div>
  <form hidden id="findInside" role="search"><input type="search" placeholder="В статье" aria-label="Текст в статье" id="needle" autocomplete="off"><span id="hitCount" role="status"></span>
  <button type="button" aria-label="Предыдущее совпадение" id="hitPrev">↑</button><button type="button" aria-label="Следующее совпадение" id="hitNext">↓</button><button type="button" aria-label="Закрыть поиск" id="hitEnd">×</button></form>
  ${walkBar(id,b,at)}</div>`
 }
 function article(b,at,id){
  let text='',cards='',steps=[]
- const extra=b.blocks[0].image===b.art?'':b.art.startsWith('assets/')?`<div class="frontCover album">${photo(b.art,b.title+' · обложка')}</div>`:`<div class="frontCover">${volumeArt(b)}</div>`
+ const extra=b.route||b.blocks[0].image===b.art?'':b.art.startsWith('assets/')?`<div class="frontCover album">${photo(b.art,b.title+' · обложка')}</div>`:`<div class="frontCover">${volumeArt(b)}</div>`
  const groups=b.blocks.filter(t=>t.tag==='h2').length
  function endGallery(){if(cards){text+=`<div class="album">${cards}</div>`;cards=''}}
  b.blocks.forEach((t,i)=>{
-  if(t.image){cards+=photo(t.image,t.alt,t.caption,i);return}
+  if(i===3&&b.illustration)text+='<div class="album">'+photo(b.illustration,'Хранители Клятвы · Дроны-садовники')+'</div>'
+  if(t.tile!==undefined){endGallery();text+=whPanel(t,i);return}
+  if(t.image){
+   cards+=photo(t.image,t.alt,t.caption,i)
+   if(b.id===92&&i===6){endGallery();text+=routeDiagram()}
+   return
+  }
   endGallery()
   const heading=['h2','h3'].includes(t.tag),tid=`id="part${i}"`
   if(heading&&!/[А-ЯA-Zа-яЁё0-9]/.test(t.text))return
@@ -633,7 +981,7 @@ function article(b,at,id){
   }
 
   const label=heading?tocText(t.text):''
-  if(heading&&label&&(t.tag==='h2'||groups<6||b.id===8)&&label.length<=160)steps.push({label,i})
+  if(heading&&label&&(t.tag==='h2'||groups<6||b.id===8||b.id===92)&&label.length<=160)steps.push({label,i})
   let tag=t.tag==='ul'?'p':t.tag
   const content=esc(heading&&t.text.includes('РАЗДЕЛ ')?label:heading?strip(t.text):t.text)
   text+=`<${tag} ${tid}>${content}</${tag}>`
@@ -648,14 +996,15 @@ function article(b,at,id){
    <div><button data-scroll="-1">Начало статьи</button>${steps.map(x=>`<button data-scroll="${x.i}">${esc(x.label)}</button>`).join('')}</div></details>
    <a class="more" href="#ranks">Карта рангов →</a>
   </aside>
-  <article class="story" id="paper">
+  <article class="story${b.route?' lostStory':''}" id="paper">
    <div class="kicker">${esc(b.group)} &nbsp; / &nbsp; ${duration(b)} чтения</div><h1>${esc(b.title)}</h1>
-   ${extra}
+   ${voicePanel(b,steps)}
+   ${b.id===91?`<div class="tideCover"><img src="${asset(b.art)}" alt="Шарлин среди синих цветов"></div>`:extra}
    ${hint?`<p class="hint">${hint}</p>`:''}
 
    <section class="prose">${text}</section>
    ${[60,9,2].includes(b.id)?`<div class="writeUs"><h3>Написать о вступлении</h3>${inboxes()}</div>`:''}
-   <div class="readNext"><div class="kicker">Дальше</div><a href="#read/${nextBook.id}">${esc(nextBook.title)} →</a></div>
+   ${b.route?`<footer class="storyCredit">${out(b.source,'Текст · '+esc(b.author),'inline')}<p>${b.id===92?'Иллюстрации для сайта DR9 созданы с помощью ИИ по мотивам оригинальных работ. Герб и карта взяты из статьи.':'Иллюстрации из оригинальной публикации.'}</p><a class="more" href="#books">Вернуться к статьям →</a></footer>`:`<div class="readNext"><div class="kicker">Дальше</div><a href="#read/${nextBook.id}">${esc(nextBook.title)} →</a></div>`}
    ${networks()}
   </article>
  </div></div>`
@@ -668,13 +1017,20 @@ function article(b,at,id){
   $('#more').disabled=size===26;$('#less').disabled=size===15
  }
  font(0);$('#less').onclick=()=>font(-1);$('#more').onclick=()=>font(1)
- reading={id:b.id,steps,at:-1}
+ reading={id:b.id,steps,at:-1,unlisted:!!b.route}
+ $$('[data-way]').forEach(btn=>btn.onclick=()=>{
+  const i=+btn.dataset.way
+  reader?.seekBlock(i)
+  jump(i)
+ })
+ if(b.narration)reader=setupReader(b,steps,at)
  $$('.chapters button').forEach(btn=>btn.onclick=()=>{
   if(innerWidth<900)$('.chapters details').open=false
   if(!$('#findInside').hidden)$('#hitEnd').click()
   const i=+btn.dataset.scroll
+  reader?.seekBlock(i)
   if($('.walkBar')){const same=walks[id].steps.findIndex(([n,k])=>b.id===n&&i===k);location.hash=same>=0?walkLink(id,same):'#read/'+b.id+(i>=0?'/'+i:'');jump(i);return}
-  try{history.replaceState(null,'','#read/'+b.id+(i>=0?'/'+i:''))}catch{}
+  try{history.replaceState(null,'',(b.route?'#echo/'+b.route:'#read/'+b.id)+(i>=0?'/'+i:''))}catch{}
   jump(i)
  })
  if(at!==undefined&&b.blocks[+at])jump(+at)
@@ -711,7 +1067,7 @@ function progress(){
  }
  if(at===reading.at)return
  reading.at=at
- if(at>0){
+ if(at>0&&!reading.unlisted){
   const trail=$('.walkBar [data-walk]')?.dataset.walk
   const selected=walks[trail]?.steps.find(([n,k])=>n===reading.id&&k===+location.hash.split('/')[2])
   store('place',selected?{id:reading.id,at:selected[1],trail}:{id:reading.id,at})
@@ -746,7 +1102,7 @@ function listen(to){
  audio.play().catch(e=>{if(e.name!=='AbortError')toast('Не удалось включить трек. Проверь файлы в папке assets.')});reflect()
 }
 audio.onended=()=>listen(song+1)
-audio.onplay=audio.onpause=reflect;reflect()
+audio.onplay=()=>{if(!audio.paused)silenceOthers(audio);reflect()};audio.onpause=reflect;reflect()
 $('#volume').oninput=e=>audio.volume=+e.target.value
 $('#prev').onclick=()=>listen(song-1);$('#next').onclick=()=>listen(song+1)
 $('#play').onclick=()=>audio.paused?listen(song):audio.pause()
@@ -761,7 +1117,7 @@ $('#hamburger').onclick=()=>pop(!$('#nav').classList.contains('show'))
 $('#player').onclick=()=>pop($('#music').hidden,true)
 $('#mutePanel').onclick=()=>pop(false)
 function render(reset=true){
- pop(false);guestRanks.destroy();arcade9.destroy();$$('main video').forEach(v=>v.pause())
+ pop(false);guestRanks.destroy();arcade9.destroy();endCinema?.();reader?.destroy();reader=null
  for(const d of $$('dialog[open]'))d.close()
  slides=[];reading=null
  let [id,a,b,walk]=location.hash.slice(1).split('/')
@@ -769,16 +1125,18 @@ function render(reset=true){
  const isPin=id==='post'&&pinnedPages.some(([n])=>n===a)
  if(id==='post'&&a==='98')a='103'
  if(id==='post'&&!isPin&&!entry(a))id='info'
- const path=isPin?'guide':({read:'books',post:'info',videos:'art'})[id]||id||'home'
+ const path=isPin?'guide':({echo:'books',read:'books',post:'info',videos:'art'})[id]||id||'home'
  $$('.top a').forEach(el=>{if(el.hash==='#'+path)el.setAttribute('aria-current','page');else el.removeAttribute('aria-current')})
  if(reset)window.scrollTo(0,0)
- if(id==='read'&&book(a))article(book(a),b,walk)
+ const hiddenStory=id==='echo'&&echoes.find(x=>x.route===a)
+ if(hiddenStory)article(hiddenStory,b)
+ else if(id==='read'&&book(a))article(book(a),b,walk)
  else if(id==='books')catalog()
  else if(id==='post'&&entry(a))showPost(entry(a))
- else if(isPin)pinnedPost(a)
+ else if(isPin){pinnedPost(a);listenForEcho()}
  else if(id==='guide')fieldGuide()
  else if(id==='info')info(a)
- else if(id==='unions')relations(['71','75','contact'].includes(a)?a:null)
+ else if(id==='unions')relations(a?.toLowerCase())
  else if(id==='art')arts(a)
  else if(id==='videos')cinema()
  else if(id==='ranks')ranks(a,b)
