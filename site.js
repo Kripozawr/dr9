@@ -274,7 +274,7 @@ function info(focus){
  main.innerHTML=`<div class="wrap inside">
   ${page('Инфо','О клане','Destroyed Rodelia-9 — ролевой клан в Pony Town для игроков от 16 лет. Мы создаём персонажей, проходим квесты и вместе продолжаем историю Роделии.')}
   <div class="profileIntro">
-   <section class="album profileShot">${photo('assets/rodelia-hd.png',"Открытие Роделии · 14 июля 2026 года · HD-версия")}<div class="artSelect"><button data-pic="hd" aria-pressed="true">HD</button><button data-pic="art" aria-pressed="false">Оригинал</button><small>HD · реставрация с ИИ</small></div></section>
+   <section class="album profileShot">${photo(clan,"Открытие Роделии · 14 июля 2026 года")}</section>
    <div><div class="kicker">CoR &nbsp; → &nbsp; DR9</div><h2>Откуда мы</h2>
    <p>История клана началась 18 июня 2022 года под именем CoR. 14 июля 2026 года мы открыли новую главу под названием Destroyed Rodelia-9.</p>
    <p>В игре идёт 2806 год. За пределами стен города Мания меняет людей до неузнаваемости. Каждый из нас играет за Грешника, которому она даровала способности.</p>
@@ -295,17 +295,6 @@ function info(focus){
   ${flyer()}
  </div>`
 
- const picture=$('.profileShot img'),shot=$('.profileShot [data-photo]')
- for(const btn of $$('.artSelect button'))btn.onclick=()=>{
-  const hd=btn.dataset.pic==='hd'
-  const img=hd?'assets/rodelia-hd.png':clan
-  picture.src=asset(img)
-  const title='Открытие Роделии · 14 июля 2026 года · '+(hd?'HD-версия':'Оригинал из «Инфо»')
-  picture.alt=title;shot.setAttribute('aria-label','Увеличить · '+title)
-  slides[+shot.dataset.photo]={src:img,title,caption:''}
-  $('.artSelect small').textContent=hd?'HD · реставрация с ИИ':'Арт из «Инфо»'
-  $$('.artSelect button').forEach(x=>x.setAttribute('aria-pressed',String(x===btn)))
- }
  if(focus==='week'){
   const week=$('#week')
   week.scrollIntoView()
